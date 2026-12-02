@@ -38,11 +38,11 @@ C&I SLOOS rating: 🟢安全
 Saved risk_source_sp500_price.csv: 9550 observations through 2026-12-02
 SUCCESS
 S&P 500 date: 2026-12-02
-S&P 500 close: 7408.63; ATH: 7818.93; drawdown: 5.25%
-Daily estimated Forward P/E: 19.30x
-Cushion: 2.40%; V=0.361; D_eff=0.000; O=0.234
+S&P 500 close: 7419.07; ATH: 7818.93; drawdown: 5.11%
+Daily estimated Forward P/E: 19.33x
+Cushion: 2.39%; V=0.358; D_eff=0.000; O=0.232
 Crisis R=0.063; R_eff=0.063; E=0.000; Gate=0
-Suggested S&P 500 allocation: 52.5%
+Suggested S&P 500 allocation: 52.4%
 Published V3.2-Alpha S&P 500 suggested allocation as summary card
 V3.2-Alpha allocation: 98.1% (R_eff=0.063, E=0.000, Gate=0)
 
