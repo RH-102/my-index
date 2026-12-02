@@ -5,9 +5,8 @@ Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 Fetching FRED DFII10 and DRSFRMACBS...
-Saved local cache risk_source_dfii10.csv: 5981 observations through 2026-11-30
-Local DFII10 history: 5981 observations, 2003-01-02 to 2026-11-30
-Saved local cache risk_source_mortgage.csv: 142 observations through 2026-06-30
+DFII10 remote refresh failed (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?_format=csv&field_tdr_date_value=2026&page=&type=daily_treasury_real_yield_curve); using local cache through 2026-11-30.
+Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit-to-GDP gap: 274 observations through 2026-03-31
 Saved local cache risk_source_credit_gap.csv: 274 observations through 2026-03-31
@@ -18,13 +17,13 @@ Tech risk: 🟠高风险
 Overall valuation risk: 🔴极高风险
 
 --- add_hy_oas.py (exit 0) ---
-HY OAS loaded from JSON mirror: 786 observations
-Saved risk_source_hy_oas.csv: 959 observations through 2026-11-26
+HY OAS loaded from JSON mirror: 784 observations
+Saved risk_source_hy_oas.csv: 961 observations through 2026-11-30
 SUCCESS
-HY OAS current: 3.77%
-HY OAS 3M ago: 2.67%
-HY OAS 3M change: +110bp
-HY OAS percentile: 97.8%
+HY OAS current: 3.60%
+HY OAS 3M ago: 2.60%
+HY OAS 3M change: +100bp
+HY OAS percentile: 96.9%
 HY OAS rating: 🟠高风险
 
 --- add_ci_sloos.py (exit 0) ---
@@ -36,16 +35,16 @@ C&I SLOOS percentile: 53.1%
 C&I SLOOS rating: 🟢安全
 
 --- run_allocation_card.py (exit 0) ---
-Saved risk_source_sp500_price.csv: 9548 observations through 2026-11-30
+Saved risk_source_sp500_price.csv: 9550 observations through 2026-12-02
 SUCCESS
-S&P 500 date: 2026-11-30
-S&P 500 close: 7344.73; ATH: 7818.93; drawdown: 6.06%
-Daily estimated Forward P/E: 19.13x
-Cushion: 2.45%; V=0.379; D_eff=0.000; O=0.246
-Crisis R=0.073; R_eff=0.073; E=0.000; Gate=0
-Suggested S&P 500 allocation: 52.9%
+S&P 500 date: 2026-12-02
+S&P 500 close: 7408.63; ATH: 7818.93; drawdown: 5.25%
+Daily estimated Forward P/E: 19.30x
+Cushion: 2.40%; V=0.361; D_eff=0.000; O=0.234
+Crisis R=0.063; R_eff=0.063; E=0.000; Gate=0
+Suggested S&P 500 allocation: 52.5%
 Published V3.2-Alpha S&P 500 suggested allocation as summary card
-V3.2-Alpha allocation: 97.8% (R_eff=0.073, E=0.000, Gate=0)
+V3.2-Alpha allocation: 98.1% (R_eff=0.063, E=0.000, Gate=0)
 
 --- snapshot_risk_dashboard.py (exit 0) ---
-Saved 11 dashboard rows for 2026-12-01; history now has 814 rows.
+Saved 11 dashboard rows for 2026-12-02; history now has 825 rows.
