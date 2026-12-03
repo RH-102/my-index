@@ -8,16 +8,17 @@ Fetching FRED DFII10 and DRSFRMACBS...
 Treasury CSV unavailable (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?field_tdr_date_value=2026&type=daily_treasury_real_yield_curve&_format=csv&page=); trying official HTML table.
 Treasury real yield refresh failed (No valid current-year Treasury real yield table); trying FRED DFII10 and Federal Reserve H.15.
 FRED DFII10 unavailable (HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=12)); using Federal Reserve fallback.
-Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury attempt 1 failed: Federal Reserve DDP returned an empty file
-Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury attempt 2 failed: Federal Reserve DDP returned an empty file
-DFII10 remote refresh failed (Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury failed: Federal Reserve DDP returned an empty file); using local cache through 2026-12-01.
+Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury: 5983 observations through 2026-12-02
+DFII10 official fallback supplied 1 missing observations through 2026-12-02.
+Saved local cache risk_source_dfii10.csv: 5983 observations through 2026-12-02
+Local DFII10 history: 5983 observations, 2003-01-02 to 2026-12-02
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit-to-GDP gap: 274 observations through 2026-03-31
 Saved local cache risk_source_credit_gap.csv: 274 observations through 2026-03-31
 SUCCESS
 Risk dashboard rows: 9
-Risk history rows: 6022
+Risk history rows: 6023
 Tech risk: 🟠高风险
 Overall valuation risk: 🔴极高风险
 
@@ -45,9 +46,9 @@ SUCCESS
 S&P 500 date: 2026-12-03
 S&P 500 close: 7405.98; ATH: 7818.93; drawdown: 5.28%
 Daily estimated Forward P/E: 19.29x
-Cushion: 2.30%; V=0.321; D_eff=0.000; O=0.209
+Cushion: 2.27%; V=0.309; D_eff=0.000; O=0.201
 Crisis R=0.049; R_eff=0.049; E=0.000; Gate=0
-Suggested S&P 500 allocation: 51.3%
+Suggested S&P 500 allocation: 50.8%
 Published V3.2-Alpha S&P 500 suggested allocation as summary card
 V3.2-Alpha allocation: 98.5% (R_eff=0.049, E=0.000, Gate=0)
 

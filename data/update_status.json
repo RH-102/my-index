@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-03T21:15:49.710558+00:00",
-  "expected_market_date": "2026-12-02",
-  "next_update_due_at": "2026-12-04T00:00:00+00:00",
+  "generated_at": "2026-12-03T22:09:39.805456+00:00",
+  "expected_market_date": "2026-12-03",
+  "next_update_due_at": "2026-12-05T00:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-02",
+      "data_date": "2026-12-03",
       "freshness": "current"
     },
     "benchmarks": {
@@ -16,11 +16,8 @@
       "freshness": "current"
     },
     "risk": {
-      "state": "cached",
-      "message": "来源刷新未完成，部分数据使用缓存",
-      "details": [
-        "DFII10 remote refresh failed (Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury failed: Federal Reserve DDP returned an empty file); using local cache through 2026-12-01."
-      ],
+      "state": "success",
+      "message": "更新完成",
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",
@@ -52,8 +49,8 @@
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
-          "data_date": "2026-12-01",
-          "age_days": 2,
+          "data_date": "2026-12-02",
+          "age_days": 1,
           "max_age_days": 7,
           "stale": false
         },
@@ -105,7 +102,7 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-02",
+      "data_date": "2026-12-03",
       "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
