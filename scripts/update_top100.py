@@ -174,6 +174,7 @@ def fetch_exchange(exchange, url):
 def fetch_financial_identifiers():
     financial_symbols = set()
     financial_company_keys = set()
+    first_page_size = None
 
     for page in range(1, 21):
         url = FINANCIALS_URL
@@ -191,6 +192,11 @@ def fetch_financial_identifiers():
             raise
 
         rows = table[["Symbol", "Company Name"]].dropna().copy()
+
+        # StockAnalysis paginates this sector list. A short final page
+        # is a normal end of results, not a failed request for another page.
+        if first_page_size is None:
+            first_page_size = len(rows)
 
         symbols = (
             rows["Symbol"]
@@ -214,6 +220,10 @@ def fetch_financial_identifiers():
             and len(financial_company_keys) == before_companies
         ):
             break
+        if page > 1 and len(rows) < first_page_size:
+            break
+    else:
+        raise RuntimeError("Financial-sector pagination exceeded the safety limit")
 
     if len(financial_symbols) < 100 or len(financial_company_keys) < 100:
         raise RuntimeError(
