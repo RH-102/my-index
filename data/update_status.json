@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T01:07:56.250928+00:00",
+  "generated_at": "2026-12-03T02:53:57.323550+00:00",
   "expected_market_date": "2026-12-02",
   "next_update_due_at": "2026-12-04T00:00:00+00:00",
   "modules": {
@@ -16,8 +16,11 @@
       "freshness": "current"
     },
     "risk": {
-      "state": "success",
-      "message": "更新完成",
+      "state": "cached",
+      "message": "来源刷新未完成，部分数据使用缓存",
+      "details": [
+        "DFII10 remote refresh failed (FRED/H.15 returned no new real yield observations); using local cache through 2026-12-01."
+      ],
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",
@@ -91,8 +94,8 @@
         },
         {
           "indicator": "Nasdaq-100",
-          "data_date": "2026-12-01",
-          "age_days": 1,
+          "data_date": "2026-12-02",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         }
