@@ -206,7 +206,7 @@
     <h1>NASDAQ + NYSE Top 125</h1>
 
     <div class="subtitle">
-      Largest companies by market capitalization at quarterly snapshot dates.
+      Largest companies by market capitalization, updated after each trading day, with quarterly snapshots.
     </div>
 
     <div class="controls">
@@ -278,6 +278,7 @@ let portfolioSymbols = new Set();
 let snapshotDates = [];
 let previousRankMap = new Map();
 let previousSnapshotDate = "";
+const LATEST_KEY = "Latest";
 
 const SYMBOL_ALIASES = {
   GOOG: "ALPHABET",
@@ -326,10 +327,17 @@ Promise.all([
   }
 
   snapshotDates = [
-    ...new Set(allRows.map(row => row.SnapshotDate))
+    ...new Set(allRows.filter(row => row.SnapshotDate !== LATEST_KEY).map(row => row.SnapshotDate))
   ].sort();
 
   const select = document.getElementById("snapshotSelect");
+
+  if (allRows.some(row => row.SnapshotDate === LATEST_KEY)) {
+    const option = document.createElement("option");
+    option.value = LATEST_KEY;
+    option.textContent = "Latest (Daily Update)";
+    select.appendChild(option);
+  }
 
   snapshotDates.forEach(date => {
     const option = document.createElement("option");
@@ -338,7 +346,8 @@ Promise.all([
     select.appendChild(option);
   });
 
-  select.value = snapshotDates[snapshotDates.length - 1];
+  select.value = allRows.some(row => row.SnapshotDate === LATEST_KEY)
+    ? LATEST_KEY : snapshotDates[snapshotDates.length - 1];
   select.addEventListener("change", renderSnapshot);
 
   document
@@ -377,7 +386,7 @@ function updateDefinition() {
   text.innerHTML =
     base +
     " <strong>Orange rows</strong> are companies ranked in the Top 55 that are not currently held in My Index. " +
-    "The <strong>vs Prev Quarter</strong> column compares the selected snapshot with the immediately preceding snapshot for the same list.";
+    "The <strong>vs Prev Quarter</strong> column compares each fixed snapshot with the preceding snapshot, or the daily ranking with the most recent fixed snapshot for the same list.";
 }
 
 function renderSnapshot() {
@@ -397,16 +406,20 @@ function renderSnapshot() {
     return;
   }
 
+  const first = selectedRows[0];
+  const isLatest = date === LATEST_KEY;
   const availableDates = [
     ...new Set(
       allRows
-        .filter(row => row.ListType === selectedListType)
+        .filter(row => row.ListType === selectedListType && row.SnapshotDate !== LATEST_KEY)
         .map(row => row.SnapshotDate)
     )
   ].sort();
 
   const currentIndex = availableDates.indexOf(date);
-  previousSnapshotDate = currentIndex > 0 ? availableDates[currentIndex - 1] : "";
+  previousSnapshotDate = isLatest
+    ? (availableDates.filter(d => d <= first.DataDate).pop() || "")
+    : (currentIndex > 0 ? availableDates[currentIndex - 1] : "");
   previousRankMap = new Map();
 
   if (previousSnapshotDate) {
@@ -421,9 +434,7 @@ function renderSnapshot() {
       });
   }
 
-  const first = selectedRows[0];
-
-  document.getElementById("snapshotDate").textContent = first.SnapshotDate;
+  document.getElementById("snapshotDate").textContent = isLatest ? "Latest" : first.SnapshotDate;
   document.getElementById("dataDate").textContent = first.DataDate;
   document.getElementById("status").textContent = first.Status;
   document.getElementById("companyCount").textContent = selectedRows.length;
@@ -435,7 +446,13 @@ function renderSnapshot() {
 
   const notice = document.getElementById("temporaryNotice");
 
-  if (first.Status === "Temporary") {
+  if (isLatest) {
+    notice.style.display = "block";
+    notice.textContent = `Latest available daily ranking, collected on ${first.DataDate}. Updated after trading sessions; not a live intraday quote.`;
+  } else if (first.Status === "PendingOfficial") {
+    notice.style.display = "block";
+    notice.textContent = `This ${first.SnapshotDate} snapshot uses data collected on ${first.DataDate}; official share-count verification is pending.`;
+  } else if (first.Status === "Temporary") {
     notice.style.display = "block";
     notice.textContent =
       `Historical market-cap data was not available yet. This ${first.SnapshotDate} snapshot temporarily uses data from ${first.DataDate}.`;

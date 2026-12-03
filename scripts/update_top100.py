@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from io import StringIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,6 +17,8 @@ OFFICIAL_CHECK_FILE = DATA_DIR / "official_share_checks.csv"
 
 START_YEAR = 2026
 QUARTER_MONTHS = [2, 5, 8, 11]
+SNAPSHOT_DATE_OVERRIDES = {date(2026, 11, 30): date(2026, 12, 2)}
+LATEST_KEY = "Latest"
 TIMEZONE = ZoneInfo("America/New_York")
 LIST_SIZE = 125
 RULE_VERSION = "3-official-shares-on-snapshot-day"
@@ -311,7 +313,14 @@ def quarter_end_dates(year):
 
         dates.append(schedule.index[-1].date())
 
-    return dates
+    return [SNAPSHOT_DATE_OVERRIDES.get(day, day) for day in dates]
+
+
+def market_closed_today(now):
+    schedule = mcal.get_calendar("NYSE").schedule(
+        start_date=now.date(), end_date=now.date()
+    )
+    return not schedule.empty and now >= schedule.iloc[-1]["market_close"]
 
 
 def make_snapshot(
@@ -681,8 +690,10 @@ def replace_snapshot(history, target_text, snapshots):
 
 
 def main():
-    today = datetime.now(TIMEZONE).date()
+    now = datetime.now(TIMEZONE)
+    today = now.date()
     history = load_history()
+    can_capture_today = market_closed_today(now)
 
     snapshot_targets = []
 
@@ -698,41 +709,33 @@ def main():
     current_lists = None
     changed = False
 
+    # Keep a rolling daily view separate from dated snapshots. Only refresh
+    # after the NYSE session closes; preserve it on holidays and weekends.
+    if can_capture_today:
+        current_lists = fetch_current_lists()
+        latest_snapshots = [
+            make_snapshot(ranked, list_type, today, today, "Daily", "StockAnalysis")
+            for list_type, ranked in current_lists.items()
+        ]
+        for snapshot in latest_snapshots:
+            snapshot["SnapshotDate"] = LATEST_KEY
+        history = replace_snapshot(history, LATEST_KEY, latest_snapshots)
+        changed = True
+        print(f"Refreshed daily Top 125 rankings for {today.isoformat()}.")
+
     for target in snapshot_targets:
         target_text = target.isoformat()
 
         if snapshot_is_official(history, target_text):
             continue
 
+        # Future quarterly dates are not daily placeholders anymore.
         if target > today:
-            if current_lists is None:
-                current_lists = fetch_current_lists()
-
-            snapshots = [
-                make_snapshot(
-                    ranked,
-                    list_type,
-                    target,
-                    today,
-                    "Temporary",
-                    "StockAnalysis",
-                )
-                for list_type, ranked in current_lists.items()
-            ]
-
-            history = replace_snapshot(
-                history,
-                target_text,
-                snapshots,
-            )
-            changed = True
-            print(
-                f"Refreshed temporary Top 125 snapshots for {target_text} "
-                f"using data from {today.isoformat()}."
-            )
             continue
 
         if target == today:
+            if not can_capture_today:
+                continue
             if current_lists is None:
                 current_lists = fetch_current_lists()
 
@@ -869,6 +872,15 @@ def main():
             f"Saved temporary placeholder for past target {target_text} "
             f"using data from {today.isoformat()}."
         )
+
+    # Remove the superseded 2026-11-30 placeholder only after the replacement
+    # is available. Never rewrite verified official historical records.
+    for old, new in SNAPSHOT_DATE_OVERRIDES.items():
+        if snapshot_is_complete(history, new.isoformat()):
+            old_mask = (history["SnapshotDate"].astype(str) == old.isoformat()) & (history["Status"].astype(str) == "Temporary")
+            if old_mask.any():
+                history = history.loc[~old_mask].copy()
+                changed = True
 
     if not changed:
         print("Quarterly Top 125 history is already up to date.")
