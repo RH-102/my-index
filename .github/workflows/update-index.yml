@@ -69,19 +69,9 @@ jobs:
           python -m unittest discover -s tests
           node --test tests/*.test.cjs
 
-      - name: Refresh index, benchmarks and risk with status reporting
+      - name: Refresh independent dashboard modules with status reporting
         if: steps.backup-check.outputs.skip_backup != 'true'
         run: python scripts/refresh_dashboard.py
-
-      - name: Update quarterly Top 125
-        if: steps.backup-check.outputs.skip_backup != 'true'
-        continue-on-error: true
-        run: python scripts/update_top100.py
-
-      - name: Sanity-check Top 125 market caps
-        if: steps.backup-check.outputs.skip_backup != 'true'
-        continue-on-error: true
-        run: python scripts/sanitize_top100.py
 
       - name: Save updated data
         if: steps.backup-check.outputs.skip_backup != 'true'

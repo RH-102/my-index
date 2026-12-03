@@ -1,5 +1,5 @@
 (function () {
-  const names = { index: "指数", benchmarks: "基准", valuation: "最新估值参考", risk: "历史风险指标" };
+  const names = { index: "指数", benchmarks: "基准", valuation: "最新估值参考", risk: "历史风险指标", top125: "Top 125 排行榜" };
   const maxAgeDays = {
     "Nasdaq-100 Forward P/E": 14, "S&P 500 Forward P/E": 14,
     "Nasdaq Cushion": 14, "S&P 500 Cushion": 14,
@@ -55,6 +55,10 @@
         detail += sourceDated
           ? `；${(module.indicators || []).filter(item => item.stale).length} 项超过提醒阈值`
           : `；应更新至 ${report.expected_market_date}`;
+      }
+      if (key === "top125" && (module.pending_official_dates || []).length) {
+        style ||= "warning";
+        detail += `；${module.pending_official_dates.length} 个历史快照待官方股数核验`;
       }
       if (overdue) {
         style ||= "warning";

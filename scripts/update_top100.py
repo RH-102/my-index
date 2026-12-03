@@ -3,6 +3,7 @@ from io import StringIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import re
+import time
 
 import pandas as pd
 import pandas_market_calendars as mcal
@@ -116,22 +117,35 @@ def normalize_company_name(name):
 
 
 def read_stock_table(url, required_columns):
-    response = requests.get(
-        url,
-        headers=headers(),
-        timeout=45,
-    )
-    response.raise_for_status()
-
-    tables = pd.read_html(StringIO(response.text))
-
-    for candidate in tables:
-        if required_columns.issubset(set(candidate.columns)):
-            return candidate.copy()
-
-    raise RuntimeError(
-        f"Could not find the expected stock table at {url}."
-    )
+    # Retry transient HTTP and table-schema failures without substituting
+    # a different company's market cap or changing the exchange universe.
+    aliases = {"symbol": "Symbol", "ticker": "Symbol",
+               "companyname": "Company Name", "company": "Company Name",
+               "marketcap": "Market Cap", "marketcapitalization": "Market Cap"}
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = requests.get(
+                url, headers={**headers(), "Accept": "text/html",
+                              "Cache-Control": "no-cache"}, timeout=(8, 20),
+            )
+            response.raise_for_status()
+            for candidate in pd.read_html(StringIO(response.text)):
+                candidate = candidate.copy()
+                candidate.columns = [
+                    aliases.get(re.sub(r"[^a-z]", "", str(c).lower()), c)
+                    for c in candidate.columns
+                ]
+                if candidate.columns.is_unique and required_columns.issubset(set(candidate.columns)):
+                    if not candidate.empty:
+                        return candidate
+            raise RuntimeError(f"Could not find the expected stock table at {url}.")
+        except Exception as exc:
+            last_error = exc
+            print(f"Stock table attempt {attempt + 1}/3 failed: {exc}", flush=True)
+            if attempt < 2:
+                time.sleep(2 ** (attempt + 1))
+    raise RuntimeError(f"Stock table unavailable at {url}: {last_error}") from last_error
 
 
 def fetch_exchange(exchange, url):
@@ -150,6 +164,8 @@ def fetch_exchange(exchange, url):
     )
     table = table[table["MarketCap"] > 0]
 
+    if table["Symbol"].nunique() < LIST_SIZE:
+        raise RuntimeError(f"{exchange} market-cap list has fewer than {LIST_SIZE} valid symbols")
     return table[
         ["Symbol", "Company", "Exchange", "MarketCap"]
     ]
@@ -170,8 +186,8 @@ def fetch_financial_identifiers():
                 {"Symbol", "Company Name"},
             )
         except Exception:
-            if financial_symbols:
-                break
+            # A failed intermediate page is not proof that pagination ended.
+            # Never publish a potentially incomplete financial exclusion list.
             raise
 
         rows = table[["Symbol", "Company Name"]].dropna().copy()
@@ -320,7 +336,7 @@ def market_closed_today(now):
     schedule = mcal.get_calendar("NYSE").schedule(
         start_date=now.date(), end_date=now.date()
     )
-    return not schedule.empty and now >= schedule.iloc[-1]["market_close"]
+    return not schedule.empty and now >= schedule.iloc[-1]["market_close"] + timedelta(minutes=30)
 
 
 def make_snapshot(
@@ -902,7 +918,9 @@ def main():
     )
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    history.to_csv(OUTPUT_FILE, index=False)
+    temporary = OUTPUT_FILE.with_suffix(".tmp")
+    history.to_csv(temporary, index=False)
+    temporary.replace(OUTPUT_FILE)
 
     print("\nSUCCESS")
     print(f"Snapshot dates stored: {history['SnapshotDate'].nunique()}")

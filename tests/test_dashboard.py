@@ -76,6 +76,26 @@ class DashboardTests(unittest.TestCase):
         report["modules"]["risk"]["state"] = "failed"
         self.assertTrue(refresh.needs_attention(report))
 
+    def test_top125_stale_or_failed_requires_retry(self):
+        report = {"modules": {name: {"state": "success", "freshness": "current"} for name in refresh.GROUPS}}
+        report["modules"]["top125"]["freshness"] = "stale"
+        self.assertTrue(refresh.needs_attention(report))
+        report["modules"]["top125"] = {"state": "failed", "freshness": "current"}
+        self.assertTrue(refresh.needs_attention(report))
+        report["modules"]["top125"] = {"state": "success", "freshness": "current",
+                                        "pending_official_dates": ["2026-12-02"]}
+        self.assertFalse(refresh.needs_attention(report))
+
+    def test_top125_rejects_partial_daily_list(self):
+        rows = [{"SnapshotDate": "Latest", "DataDate": "2026-12-02", "ListType": kind,
+                 "Rank": str(rank), "Symbol": f"T{rank}", "Status": "Daily", "MarketCap": "100"}
+                for kind in ("All", "ExFinancials") for rank in range(1, 126)]
+        with patch.object(refresh, "read_csv", return_value=rows):
+            refresh.validate_module("top125")
+        with patch.object(refresh, "read_csv", return_value=rows[:-1]):
+            with self.assertRaises(ValueError):
+                refresh.validate_module("top125")
+
     def test_quarterly_release_lag_is_not_treated_as_daily_staleness(self):
         rows = [{"Indicator": "Credit-to-GDP Gap", "DataDate": "2026-03-31"},
                 {"Indicator": "C&I SLOOS", "DataDate": "2026-07-01"},

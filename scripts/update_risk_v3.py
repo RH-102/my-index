@@ -115,6 +115,8 @@ def _cached_refresh(path: Path, label: str, fetcher, min_rows: int) -> pd.DataFr
             raise RuntimeError(
                 f"{label} refresh returned only {len(fresh)} observations"
             )
+        if not cached.empty and fresh.iloc[-1]["Date"] < cached.iloc[-1]["Date"]:
+            raise RuntimeError(f"{label} source regressed behind the local observation date")
         return _merge_cache(path, fresh)
     except Exception as exc:
         if len(cached) >= min_rows:
@@ -152,19 +154,37 @@ def _normalise_treasury_frame(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def _fetch_treasury_year(year: int) -> pd.DataFrame:
+    # The official CSV route can return 404 while Treasury's table is live.
+    params = {
+        "field_tdr_date_value": str(year),
+        "type": "daily_treasury_real_yield_curve",
+    }
+    try:
+        response = requests.get(
+            TREASURY_YEAR_URL.format(year=year),
+            params={**params, "_format": "csv", "page": ""},
+            headers=HEADERS, timeout=REQUEST_TIMEOUT,
+        )
+        response.raise_for_status()
+        frame = _normalise_treasury_frame(pd.read_csv(StringIO(response.text)))
+        if not frame.empty:
+            return frame
+        raise RuntimeError("Empty Treasury CSV")
+    except Exception as exc:
+        print(f"Treasury CSV unavailable ({exc}); trying official HTML table.")
     response = requests.get(
-        TREASURY_YEAR_URL.format(year=year),
-        params={
-            "_format": "csv",
-            "field_tdr_date_value": str(year),
-            "page": "",
-            "type": "daily_treasury_real_yield_curve",
-        },
-        headers=HEADERS,
-        timeout=REQUEST_TIMEOUT,
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView",
+        params=params, headers=HEADERS, timeout=REQUEST_TIMEOUT,
     )
     response.raise_for_status()
-    return _normalise_treasury_frame(pd.read_csv(StringIO(response.text)))
+    for table in pd.read_html(StringIO(response.text)):
+        try:
+            frame = _normalise_treasury_frame(table)
+        except RuntimeError:
+            continue
+        if not frame.empty and frame["Date"].dt.year.eq(year).all():
+            return frame
+    raise RuntimeError("No valid current-year Treasury real yield table")
 
 
 def fetch_treasury_full_history() -> pd.DataFrame:
@@ -218,8 +238,13 @@ def fetch_dfii10_cached() -> pd.DataFrame:
                 raise RuntimeError("FRED/H.15 DFII10 history unexpectedly short")
             # Preserve already validated Treasury history; fill missing dates
             # from the corresponding official 10-year TIPS constant-maturity series.
+            observed_date = fresh.iloc[-1]["Date"]
             fresh = fresh.loc[~fresh["Date"].isin(cached["Date"])]
             if fresh.empty:
+                age = (pd.Timestamp(datetime.now().date()) - observed_date).days
+                if 0 <= age <= 7 and not cached.empty and cached.iloc[-1]["Date"] >= observed_date:
+                    print(f"DFII10 official source confirmed existing observation through {observed_date.date()}; no new release.")
+                    return cached
                 raise RuntimeError("FRED/H.15 returned no new real yield observations")
             print(f"DFII10 official fallback supplied {len(fresh)} missing observations through {fresh.iloc[-1]['Date'].date()}.")
         merged = _merge_cache(CACHE_DFII10, fresh)

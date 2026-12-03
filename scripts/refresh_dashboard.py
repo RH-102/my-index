@@ -44,6 +44,10 @@ GROUPS = {
         "commands": ["update_valuation.py"],
         "outputs": ["valuation_latest.csv", "valuation_reference_history.csv"],
     },
+    "top125": {
+        "commands": ["update_top100.py", "sanitize_top100.py"],
+        "outputs": ["top100_history.csv"],
+    },
 }
 
 # Monitoring thresholds, not claims about a source's publication schedule.
@@ -111,6 +115,18 @@ def validate_module(name: str) -> None:
     elif name == "benchmarks":
         dated_rows("benchmark_history.csv", ["Nasdaq100Close", "SP500Close",
                                             "Nasdaq100ReturnPct", "SP500ReturnPct"])
+    elif name == "top125":
+        rows = [row for row in read_csv("top100_history.csv") if row["SnapshotDate"] == "Latest"]
+        if len(rows) != 250 or len({row["DataDate"] for row in rows}) != 1:
+            raise ValueError("Missing or inconsistent daily Top 125 rankings")
+        datetime.strptime(rows[0]["DataDate"], "%Y-%m-%d")
+        for list_type in ("All", "ExFinancials"):
+            group = [row for row in rows if row["ListType"] == list_type]
+            if (len(group) != 125 or {int(row["Rank"]) for row in group} != set(range(1, 126))
+                    or len({row["Symbol"] for row in group}) != 125
+                    or any(row["Status"] != "Daily" or not math.isfinite(float(row["MarketCap"]))
+                           or float(row["MarketCap"]) <= 0 for row in group)):
+                raise ValueError(f"Invalid daily Top 125 list: {list_type}")
     elif name == "valuation":
         rows = read_csv("valuation_latest.csv")
         expected = {"factset-sp500-ntm", "hom-ndx-etf-fy1fy2"}
@@ -177,6 +193,16 @@ def describe_module(name: str, result: dict, now: datetime, clock: dict) -> dict
             latest = max(row["Date"] for row in read_csv(file))
             result["data_date"] = latest
             result["freshness"] = "stale" if latest < clock["expected_market_date"] else "current"
+        elif name == "top125":
+            rows = read_csv("top100_history.csv")
+            latest_dates = {row["DataDate"] for row in rows if row["SnapshotDate"] == "Latest"}
+            if len(latest_dates) != 1:
+                raise ValueError("Daily Top 125 date missing or inconsistent")
+            latest = latest_dates.pop()
+            datetime.strptime(latest, "%Y-%m-%d")
+            result["data_date"] = latest
+            result["freshness"] = "stale" if latest < clock["expected_market_date"] else "current"
+            result["pending_official_dates"] = sorted({row["SnapshotDate"] for row in rows if row["Status"] == "PendingOfficial"})
         elif name == "valuation":
             indicators = []
             for row in read_csv("valuation_latest.csv"):
@@ -225,7 +251,8 @@ def needs_attention(report: dict) -> bool:
 def backup_needed(now: datetime) -> bool:
     try:
         report = json.loads(STATUS_FILE.read_text())
-        return needs_attention(report) or report["expected_market_date"] != market_clock(now)["expected_market_date"]
+        return (needs_attention(report)
+                or report["expected_market_date"] != market_clock(now)["expected_market_date"])
     except (OSError, ValueError, KeyError):
         return True
 
