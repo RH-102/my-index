@@ -64,6 +64,34 @@ class PriceDownloadTests(unittest.TestCase):
         self.assertEqual(loader.call_count, 3)
         self.assertNotIn("2026-09-28", history["NVDA"])
 
+    def test_verified_sndk_close_repairs_only_missing_date(self):
+        history = {"SNDK": {"2026-11-30": 89.83}}
+        required = {"SNDK": {"2026-11-30", "2026-12-01"}}
+        with contextlib.redirect_stdout(io.StringIO()), \
+             patch.object(prices, "download_nasdaq_closes") as fallback:
+            prices.fill_missing_prices(history, required, max_attempts=0)
+        self.assertEqual(history["SNDK"], {"2026-11-30": 89.83, "2026-12-01": 93.87})
+        fallback.assert_not_called()
+
+    def test_nasdaq_requires_matching_price_basis(self):
+        from datetime import timedelta, timezone
+        now = datetime.now(timezone.utc).date()
+        previous = (now - timedelta(days=2)).isoformat()
+        missing = (now - timedelta(days=1)).isoformat()
+        response = Mock()
+        response.json.return_value = {"data": {"tradesTable": {"rows": [
+            {"date": (now - timedelta(days=2)).strftime("%m/%d/%Y"), "close": "$89.83"},
+            {"date": (now - timedelta(days=1)).strftime("%m/%d/%Y"), "close": "$93.87"},
+            {"date": "invalid", "close": "N/A"},
+        ]}}}
+        with patch.object(prices.requests, "get", return_value=response):
+            self.assertEqual(prices.download_nasdaq_closes("SNDK", [missing],
+                             {previous: 89.83}), {missing: 93.87})
+            with self.assertRaisesRegex(RuntimeError, "price basis"):
+                prices.download_nasdaq_closes("SNDK", [missing], {previous: 718.64})
+            with self.assertRaisesRegex(RuntimeError, "price basis"):
+                prices.download_nasdaq_closes("SNDK", [missing], {})
+
     def run_index(self, recovered):
         # Reproduce the production bug: only NVDA's latest batch close is missing.
         dates = ["2026-08-12", "2026-09-22", "2026-09-25", "2026-09-28"]
