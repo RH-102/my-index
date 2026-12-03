@@ -1,0 +1,8 @@
+--- update_top100.py (exit 0) ---
+Official share verification incomplete for 2026-12-02: 151 symbols still missing.
+PendingOfficial snapshot 2026-12-02 still awaits complete official share verification.
+Quarterly Top 125 history is already up to date.
+
+--- sanitize_top100.py (exit 0) ---
+Top 125 sanity check: no corrections needed.
+Top 125 sanity check complete for DataDate 2026-12-02.

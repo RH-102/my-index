@@ -5,10 +5,12 @@ Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 Fetching FRED DFII10 and DRSFRMACBS...
-Treasury real yield refresh failed (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?_format=csv&field_tdr_date_value=2026&page=&type=daily_treasury_real_yield_curve); trying FRED DFII10 and Federal Reserve H.15.
+Treasury CSV unavailable (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?field_tdr_date_value=2026&type=daily_treasury_real_yield_curve&_format=csv&page=); trying official HTML table.
+Treasury real yield refresh failed (No valid current-year Treasury real yield table); trying FRED DFII10 and Federal Reserve H.15.
 FRED DFII10 unavailable (HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=12)); using Federal Reserve fallback.
-Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury: 5982 observations through 2026-12-01
-DFII10 remote refresh failed (FRED/H.15 returned no new real yield observations); using local cache through 2026-12-01.
+Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury attempt 1 failed: Federal Reserve DDP returned an empty file
+Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury attempt 2 failed: Federal Reserve DDP returned an empty file
+DFII10 remote refresh failed (Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury failed: Federal Reserve DDP returned an empty file); using local cache through 2026-12-01.
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit-to-GDP gap: 274 observations through 2026-03-31

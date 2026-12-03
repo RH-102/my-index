@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T21:09:10.820146+00:00",
+  "generated_at": "2026-12-03T21:15:49.710558+00:00",
   "expected_market_date": "2026-12-02",
   "next_update_due_at": "2026-12-04T00:00:00+00:00",
   "modules": {
@@ -19,7 +19,7 @@
       "state": "cached",
       "message": "来源刷新未完成，部分数据使用缓存",
       "details": [
-        "DFII10 remote refresh failed (FRED/H.15 returned no new real yield observations); using local cache through 2026-12-01."
+        "DFII10 remote refresh failed (Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury failed: Federal Reserve DDP returned an empty file); using local cache through 2026-12-01."
       ],
       "indicators": [
         {
@@ -101,6 +101,15 @@
         }
       ],
       "freshness": "current"
+    },
+    "top125": {
+      "state": "success",
+      "message": "更新完成",
+      "data_date": "2026-12-02",
+      "freshness": "current",
+      "pending_official_dates": [
+        "2026-12-02"
+      ]
     }
   }
 }
