@@ -139,7 +139,7 @@ try:
         interval="1d",
         auto_adjust=False,
         group_by="ticker",
-        threads=True,
+        threads=False,
         progress=False,
         multi_level_index=True,
         timeout=15,
