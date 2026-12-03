@@ -2,28 +2,80 @@
 Validated manual rebalance 2026-09-22: 57 holdings.
 Official rebalance validation passed.
 
---- update_prices.py (exit 1) ---
+--- update_prices.py (exit 0) ---
 Downloading history for 57 securities from 2026-08-12...
 Expected completed market date: 2026-12-02
-
-1 Failed download:
-['AAPL']: OperationalError('database is locked')
-Missing closing prices (retry 1/3): AAPL: 2026-12-01, 2026-12-02; SNDK: 2026-12-01
-AAPL: recovered 2/2 closes
-$SNDK: possibly delisted; no price data found  (1d 2026-12-01 -> 2026-12-02)
-
-1 Failed download:
-['SNDK']: possibly delisted; no price data found  (1d 2026-12-01 -> 2026-12-02)
-SNDK: recovered 0/1 closes
+Missing closing prices (retry 1/3): AAPL: 2026-12-02; ABBV: 2026-12-02; AMAT: 2026-12-02; AMD: 2026-12-02; AMGN: 2026-12-02; AMZN: 2026-12-02; ANET: 2026-12-02; ARM: 2026-12-02; ASML: 2026-12-02; AVGO: 2026-12-02; AZN: 2026-12-02; BABA: 2026-12-02; BHP: 2026-12-02; CAT: 2026-12-02; COST: 2026-12-02; CRWD: 2026-12-02; CSCO: 2026-12-02; CVX: 2026-12-02; DELL: 2026-12-02; GE: 2026-12-02; GEV: 2026-12-02; GOOGL: 2026-12-02; HD: 2026-12-02; IBM: 2026-12-02; INTC: 2026-12-02; JNJ: 2026-12-02; KLAC: 2026-12-02; KO: 2026-12-02; LIN: 2026-12-02; LLY: 2026-12-02; LRCX: 2026-12-02; META: 2026-12-02; MRK: 2026-12-02; MSFT: 2026-12-02; MU: 2026-12-02; NFLX: 2026-12-02; NVDA: 2026-12-02; NVS: 2026-12-02; ORCL: 2026-12-02; PANW: 2026-12-02; PG: 2026-12-02; PLTR: 2026-12-02; PM: 2026-12-02; RTX: 2026-12-02; SAP: 2026-12-02; SHEL: 2026-12-02; SKHY: 2026-12-02; SNDK: 2026-12-01, 2026-12-02; SPCX: 2026-12-02; TM: 2026-12-02; TMO: 2026-12-02; TSLA: 2026-12-02; TSM: 2026-12-02; TXN: 2026-12-02; UNH: 2026-12-02; WMT: 2026-12-02; XOM: 2026-12-02
+AAPL: recovered 1/1 closes
+ABBV: recovered 1/1 closes
+AMAT: recovered 1/1 closes
+AMD: recovered 1/1 closes
+AMGN: recovered 1/1 closes
+AMZN: recovered 1/1 closes
+ANET: recovered 1/1 closes
+ARM: recovered 1/1 closes
+ASML: recovered 1/1 closes
+AVGO: recovered 1/1 closes
+AZN: recovered 1/1 closes
+BABA: recovered 1/1 closes
+BHP: recovered 1/1 closes
+CAT: recovered 1/1 closes
+COST: recovered 1/1 closes
+CRWD: recovered 1/1 closes
+CSCO: recovered 1/1 closes
+CVX: recovered 1/1 closes
+DELL: recovered 1/1 closes
+GE: recovered 1/1 closes
+GEV: recovered 1/1 closes
+GOOGL: recovered 1/1 closes
+HD: recovered 1/1 closes
+IBM: recovered 1/1 closes
+INTC: recovered 1/1 closes
+JNJ: recovered 1/1 closes
+KLAC: recovered 1/1 closes
+KO: recovered 1/1 closes
+LIN: recovered 1/1 closes
+LLY: recovered 1/1 closes
+LRCX: recovered 1/1 closes
+META: recovered 1/1 closes
+MRK: recovered 1/1 closes
+MSFT: recovered 1/1 closes
+MU: recovered 1/1 closes
+NFLX: recovered 1/1 closes
+NVDA: recovered 1/1 closes
+NVS: recovered 1/1 closes
+ORCL: recovered 1/1 closes
+PANW: recovered 1/1 closes
+PG: recovered 1/1 closes
+PLTR: recovered 1/1 closes
+PM: recovered 1/1 closes
+RTX: recovered 1/1 closes
+SAP: recovered 1/1 closes
+SHEL: recovered 1/1 closes
+SKHY: recovered 1/1 closes
+SNDK: recovered 1/2 closes
+SPCX: recovered 1/1 closes
+TM: recovered 1/1 closes
+TMO: recovered 1/1 closes
+TSLA: recovered 1/1 closes
+TSM: recovered 1/1 closes
+TXN: recovered 1/1 closes
+UNH: recovered 1/1 closes
+WMT: recovered 1/1 closes
+XOM: recovered 1/1 closes
 Missing closing prices (retry 2/3): SNDK: 2026-12-01
 SNDK: recovered 0/1 closes
 Missing closing prices (retry 3/3): SNDK: 2026-12-01
 SNDK: recovered 0/1 closes
-Traceback (most recent call last):
-  File "/home/runner/work/my-index/my-index/scripts/update_prices.py", line 241, in <module>
-    fill_missing_prices(price_history, required)
-  File "/home/runner/work/my-index/my-index/scripts/price_download.py", line 123, in fill_missing_prices
-    raise RuntimeError("Closing prices still missing after retries; no index data "
-RuntimeError: Closing prices still missing after retries; no index data was saved. SNDK: 2026-12-01
+SNDK: 2026-12-01 recovered from independently verified close (93.87)
+Using 6 cached historical price point(s) where the current Yahoo/yfinance download has gaps.
 
-update_prices.py exited with code 1
+SUCCESS
+Backfill start: 2026-08-12
+Latest market date: 2026-12-02
+Trading days saved: 79
+Active rebalance: 2026-09-22
+Divisor: 19.847618702436
+Index level: 93.135398
+Daily return: -0.4206%
+Holdings: 57
