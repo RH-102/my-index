@@ -202,11 +202,26 @@ def fetch_dfii10_cached() -> pd.DataFrame:
     current_year = datetime.now().year
 
     try:
-        if len(cached) >= 500:
-            fresh = _fetch_treasury_year(current_year)
-        else:
-            fresh = fetch_treasury_full_history()
-
+        try:
+            if len(cached) >= 500:
+                fresh = _fetch_treasury_year(current_year)
+            else:
+                fresh = fetch_treasury_full_history()
+            fresh = _clean_frame(fresh)
+            if fresh.empty or (pd.Timestamp(datetime.now().date()) -
+                               fresh.iloc[-1]["Date"]).days > 7:
+                raise RuntimeError("Treasury returned stale or empty real yield data")
+        except Exception as treasury_error:
+            print(f"Treasury real yield refresh failed ({treasury_error}); trying FRED DFII10 and Federal Reserve H.15.")
+            fresh = _clean_frame(v2.fetch_fred("DFII10"))
+            if len(fresh) < 500:
+                raise RuntimeError("FRED/H.15 DFII10 history unexpectedly short")
+            # Preserve already validated Treasury history; fill missing dates
+            # from the corresponding official 10-year TIPS constant-maturity series.
+            fresh = fresh.loc[~fresh["Date"].isin(cached["Date"])]
+            if fresh.empty:
+                raise RuntimeError("FRED/H.15 returned no new real yield observations")
+            print(f"DFII10 official fallback supplied {len(fresh)} missing observations through {fresh.iloc[-1]['Date'].date()}.")
         merged = _merge_cache(CACHE_DFII10, fresh)
         print(
             f"Local DFII10 history: {len(merged)} observations, "
@@ -387,11 +402,11 @@ def relabel_sources() -> None:
     frame["Source"] = frame["Source"].astype(str)
     frame["Source"] = frame["Source"].str.replace(
         "History of Market + FRED DFII10",
-        "Local cache: History of Market + U.S. Treasury 10Y real yield",
+        "Local cache: History of Market + U.S. Treasury / FRED DFII10 / Fed H.15 10Y real yield",
         regex=False,
     )
     frame["Source"] = frame["Source"].str.replace(
-        "FRED DFII10", "Local cache: U.S. Treasury 10Y real yield", regex=False
+        "FRED DFII10", "Local cache: U.S. Treasury / FRED DFII10 / Fed H.15 10Y real yield", regex=False
     )
     frame["Source"] = frame["Source"].str.replace(
         "FRED DRSFRMACBS", "Local cache: Federal Reserve Board CHGDEL", regex=False
