@@ -5,20 +5,15 @@ Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 Fetching FRED DFII10 and DRSFRMACBS...
-Treasury CSV unavailable (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?field_tdr_date_value=2026&type=daily_treasury_real_yield_curve&_format=csv&page=); trying official HTML table.
-Treasury real yield refresh failed (No valid current-year Treasury real yield table); trying FRED DFII10 and Federal Reserve H.15.
-FRED DFII10 unavailable (HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=12)); using Federal Reserve fallback.
-Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury: 5983 observations through 2026-12-02
-DFII10 official fallback supplied 1 missing observations through 2026-12-02.
-Saved local cache risk_source_dfii10.csv: 5983 observations through 2026-12-02
-Local DFII10 history: 5983 observations, 2003-01-02 to 2026-12-02
+Saved local cache risk_source_dfii10.csv: 5984 observations through 2026-12-03
+Local DFII10 history: 5984 observations, 2003-01-02 to 2026-12-03
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit-to-GDP gap: 274 observations through 2026-03-31
 Saved local cache risk_source_credit_gap.csv: 274 observations through 2026-03-31
 SUCCESS
 Risk dashboard rows: 9
-Risk history rows: 6023
+Risk history rows: 6024
 Tech risk: 🟠高风险
 Overall valuation risk: 🔴极高风险
 
@@ -46,11 +41,11 @@ SUCCESS
 S&P 500 date: 2026-12-03
 S&P 500 close: 7405.98; ATH: 7818.93; drawdown: 5.28%
 Daily estimated Forward P/E: 19.29x
-Cushion: 2.27%; V=0.309; D_eff=0.000; O=0.201
+Cushion: 2.23%; V=0.293; D_eff=0.000; O=0.191
 Crisis R=0.049; R_eff=0.049; E=0.000; Gate=0
-Suggested S&P 500 allocation: 50.8%
+Suggested S&P 500 allocation: 50.2%
 Published V3.2-Alpha S&P 500 suggested allocation as summary card
 V3.2-Alpha allocation: 98.5% (R_eff=0.049, E=0.000, Gate=0)
 
 --- snapshot_risk_dashboard.py (exit 0) ---
-Saved 11 dashboard rows for 2026-12-03; history now has 836 rows.
+Saved 11 dashboard rows for 2026-12-04; history now has 847 rows.
