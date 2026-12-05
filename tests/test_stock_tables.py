@@ -52,7 +52,7 @@ class StockTables(unittest.TestCase):
     @patch.object(top.time, "sleep")
     def test_mixed_page_sizes_restart_instead_of_skipping_ranks(self, sleep):
         responses = [Mock(text=page(1, 100))]
-        responses.extend([Mock(text=page(501, 10, combined=False))] * 3)
+        responses.append(Mock(text=page(501, 10, combined=False)))
         responses.append(Mock(text=page(1, 500, combined=False)))
         with patch.object(top.SESSION, "get", side_effect=responses):
             result = top.fetch_exchange("NYSE", top.SOURCES["NYSE"])
@@ -75,10 +75,20 @@ class StockTables(unittest.TestCase):
             self.assertEqual(len(names), total)
 
     def test_early_short_financials_page_is_not_complete(self):
-        responses = [Mock(text=page(1, 100)), Mock(text=page(101, 15))]
+        responses = [Mock(text=page(1, 100)), Mock(text=page(101, 15))] * 2
         with patch.object(top.SESSION, "get", side_effect=responses):
             with self.assertRaisesRegex(ValueError, "金融板块行数不符"):
                 top.fetch_financial_identifiers()
+
+    def test_sector_overlap_restarts_all_pages(self):
+        first = page(1, 100, 200, combined=False)
+        second = page(101, 100, 200, combined=False)
+        pages = [first, second.replace("T101", "T100"), first, second]
+        with patch.object(top.SESSION, "get", side_effect=[Mock(text=p) for p in pages]) as get:
+            symbols, _ = top.fetch_financial_identifiers()
+        self.assertEqual(len(symbols), 200)
+        self.assertIn("page=1&v=", get.call_args_list[2].args[0])
+        self.assertIn("page=2&v=", get.call_args_list[3].args[0])
 
     def test_failure_preserves_previous_list_and_reports_cause(self):
         with tempfile.TemporaryDirectory() as tmp:

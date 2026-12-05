@@ -208,7 +208,8 @@ def read_stock_table(url, required_columns, start=1):
             if "Rank" in table:
                 ranks = [int(v.replace(",", "")) for v in table["Rank"]]
                 if ranks != list(range(start, start + len(table))):
-                    raise ValueError(f"分页排名不连续，应从第 {start} 名开始，实际从第 {ranks[0]} 名开始")
+                    last_error = ValueError(f"分页排名不连续，应从第 {start} 名开始，实际从第 {ranks[0]} 名开始")
+                    break  # Restart the list instead of repeatedly reading a mismatched page.
             elif start != 1:
                 raise ValueError("缺少排名，无法核验分页")
             return table
@@ -232,10 +233,11 @@ def fetch_exchange(exchange, url):
             break
         try:
             more = read_stock_table(f"{url}?page={page}", columns, start=count + 1)
-        except RuntimeError:
+        except RuntimeError as exc:
             # Some servers serve the compact list only at the base URL.
             # Restart with a full first page instead of joining ranks 1-100
             # to 501-1000, which would silently omit eligible companies.
+            print(f"{exchange}: {exc}. Restarting with an explicit first page.")
             full = read_stock_table(f"{url}?page=1", columns)
             if len(full) < LIST_SIZE:
                 raise
@@ -257,6 +259,16 @@ def fetch_exchange(exchange, url):
 
 
 def fetch_financial_identifiers():
+    # Cached pages can reflect different trading sessions. Never union a
+    # partial attempt with a retry: request the entire sector list again.
+    try:
+        return read_financial_pages()
+    except (ValueError, RuntimeError) as exc:
+        print(f"Restarting financial-sector pagination: {exc}", flush=True)
+        return read_financial_pages(f"&v={int(time.time())}")
+
+
+def read_financial_pages(refresh_query=""):
     financial_symbols = set()
     financial_company_keys = set()
     first_page_size = None
@@ -264,18 +276,19 @@ def fetch_financial_identifiers():
     count = 0
 
     for page in range(1, 21):
-        url = FINANCIALS_URL
-        if page > 1:
-            url = f"{FINANCIALS_URL}?page={page}"
+        url = f"{FINANCIALS_URL}?page={page}{refresh_query}"
 
         table = read_stock_table(url, {"Symbol", "Company Name"}, start=count + 1)
         if first_page_size is None:
             first_page_size = len(table)
             total = table.attrs.get("total")
+        elif total is not None and table.attrs.get("total", total) != total:
+            raise ValueError(f"金融板块第 {page} 页与首页的总行数不一致")
         count += len(table)
         symbols = set(table["Symbol"])
-        if len(symbols) != len(table) or symbols & financial_symbols:
-            raise ValueError(f"金融板块第 {page} 页包含重复股票代码")
+        repeats = (symbols & financial_symbols) | set(table.loc[table.Symbol.duplicated(), "Symbol"])
+        if repeats:
+            raise ValueError(f"金融板块第 {page} 页包含重复股票代码 {', '.join(sorted(repeats)[:5])}")
         financial_symbols.update(symbols)
         financial_company_keys.update(table["Company Name"].map(normalize_company_name))
 
