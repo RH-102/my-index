@@ -1,12 +1,5 @@
---- update_top100.py (exit 1) ---
+--- update_top100.py (exit 0) ---
 Downloading NASDAQ market-cap list...
-StockAnalysis: 100 rows, combined company/symbol
-StockAnalysis: 500 rows, separate company/symbol
-Stock table attempt 1/3 failed at https://stockanalysis.com/list/nasdaq-stocks/?page=2: 分页排名不连续，应从第 101 名开始，实际从第 501 名开始
-StockAnalysis: 500 rows, separate company/symbol
-Stock table attempt 2/3 failed at https://stockanalysis.com/list/nasdaq-stocks/?page=2: 分页排名不连续，应从第 101 名开始，实际从第 501 名开始
-StockAnalysis: 500 rows, separate company/symbol
-Stock table attempt 3/3 failed at https://stockanalysis.com/list/nasdaq-stocks/?page=2: 分页排名不连续，应从第 101 名开始，实际从第 501 名开始
 StockAnalysis: 500 rows, separate company/symbol
 NASDAQ: 500 valid symbols
 Downloading NYSE market-cap list...
@@ -14,16 +7,21 @@ StockAnalysis: 500 rows, separate company/symbol
 NYSE: 500 valid symbols
 StockAnalysis: 500 rows, separate company/symbol
 StockAnalysis: 500 rows, separate company/symbol
-Traceback (most recent call last):
-  File "/home/runner/work/my-index/my-index/scripts/update_top100.py", line 1013, in <module>
-    main()
-  File "/home/runner/work/my-index/my-index/scripts/update_top100.py", line 812, in main
-    current_lists = fetch_current_lists()
-                    ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/my-index/my-index/scripts/update_top100.py", line 368, in fetch_current_lists
-    fetch_financial_identifiers()
-  File "/home/runner/work/my-index/my-index/scripts/update_top100.py", line 278, in fetch_financial_identifiers
-    raise ValueError(f"金融板块第 {page} 页包含重复股票代码")
-ValueError: 金融板块第 2 页包含重复股票代码
+Restarting financial-sector pagination: 金融板块第 2 页包含重复股票代码 AGXI
+StockAnalysis: 500 rows, separate company/symbol
+StockAnalysis: 500 rows, separate company/symbol
+StockAnalysis: 91 rows, separate company/symbol
+Financial-sector symbols loaded: 1091
+Financial-sector companies loaded: 1087
+Refreshed daily Top 125 rankings for 2026-12-04.
+Official share verification incomplete for 2026-12-02: 151 symbols still missing.
+PendingOfficial snapshot 2026-12-02 still awaits complete official share verification.
 
-金融板块第 2 页包含重复股票代码
+SUCCESS
+Snapshot dates stored: 5
+List types stored: 2
+Rows stored: 1250
+
+--- sanitize_top100.py (exit 0) ---
+Top 125 sanity check: no corrections needed.
+Top 125 sanity check complete for DataDate 2026-12-04.

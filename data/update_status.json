@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T03:13:05.114674+00:00",
+  "generated_at": "2026-12-05T03:15:25.715236+00:00",
   "expected_market_date": "2026-12-04",
   "next_update_due_at": "2026-12-08T00:00:00+00:00",
   "modules": {
@@ -100,11 +100,10 @@
       "freshness": "current"
     },
     "top125": {
-      "state": "failed",
-      "message": "本次更新失败，已保留上一份完整数据",
-      "error": "金融板块第 2 页包含重复股票代码",
-      "data_date": "2026-12-03",
-      "freshness": "stale",
+      "state": "success",
+      "message": "更新完成",
+      "data_date": "2026-12-04",
+      "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
       ]
