@@ -19,6 +19,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import requests
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 STATUS_FILE = DATA_DIR / "update_status.json"
@@ -258,9 +260,18 @@ def needs_attention(report: dict) -> bool:
 def backup_needed(now: datetime) -> bool:
     try:
         report = json.loads(STATUS_FILE.read_text())
-        return (needs_attention(report)
-                or report["expected_market_date"] != market_clock(now)["expected_market_date"])
-    except (OSError, ValueError, KeyError):
+        if (needs_attention(report)
+                or report["expected_market_date"] != market_clock(now)["expected_market_date"]):
+            return True
+        # The workflow commits data before Pages deploys. A current local
+        # report alone must not suppress retries after a failed deployment.
+        owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+        url = f"https://{owner.lower()}.github.io/{repo}/data/update_status.json"
+        response = requests.get(url, params={"v": int(now.timestamp())},
+                                headers={"Cache-Control": "no-cache"}, timeout=(5, 10))
+        response.raise_for_status()
+        return not report.get("generated_at") or response.json() != report
+    except (OSError, ValueError, KeyError, requests.RequestException):
         return True
 
 

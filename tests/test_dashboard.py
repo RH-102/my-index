@@ -86,6 +86,25 @@ class DashboardTests(unittest.TestCase):
                                         "pending_official_dates": ["2026-12-02"]}
         self.assertFalse(refresh.needs_attention(report))
 
+    def test_backup_checks_the_published_report_after_saving_data(self):
+        clock = {"expected_market_date": "2026-12-04"}
+        now = datetime(2026, 12, 5, 2, tzinfo=timezone.utc)
+        report = {**clock, "generated_at": now.isoformat(),
+                  "modules": {key: {"state": "success", "freshness": "current"}
+                              for key in refresh.GROUPS}}
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(refresh, "STATUS_FILE", Path(temp) / "status.json"), \
+                patch.dict(refresh.os.environ, {"GITHUB_REPOSITORY": "RH-102/my-index"}), \
+                patch.object(refresh, "market_clock", return_value=clock), \
+                patch.object(refresh.requests, "get") as get:
+            refresh.STATUS_FILE.write_text(json.dumps(report))
+            get.return_value.json.return_value = report
+            self.assertFalse(refresh.backup_needed(now))
+            get.return_value.json.return_value = {**report, "generated_at": "earlier"}
+            self.assertTrue(refresh.backup_needed(now))
+            get.side_effect = refresh.requests.Timeout()
+            self.assertTrue(refresh.backup_needed(now))
+
     def test_top125_rejects_partial_daily_list(self):
         rows = [{"SnapshotDate": "Latest", "DataDate": "2026-12-02", "ListType": kind,
                  "Rank": str(rank), "Symbol": f"T{rank}", "Status": "Daily", "MarketCap": "100"}
