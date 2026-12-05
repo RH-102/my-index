@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta
-from io import StringIO
+import math
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import re
 import time
 
+from lxml import html
 import pandas as pd
 import pandas_market_calendars as mcal
 import requests
@@ -116,111 +117,174 @@ def normalize_company_name(name):
     return re.sub(r"[^a-z0-9]+", "", str(name).lower())
 
 
-def read_stock_table(url, required_columns):
-    # Retry transient HTTP and table-schema failures without substituting
-    # a different company's market cap or changing the exchange universe.
-    aliases = {"symbol": "Symbol", "ticker": "Symbol",
-               "companyname": "Company Name", "company": "Company Name",
-               "marketcap": "Market Cap", "marketcapitalization": "Market Cap"}
+# Keep the provider's layout consistent across pages where it uses cookies.
+SESSION = requests.Session()
+TABLE_ALIASES = {
+    "symbol": "Symbol", "ticker": "Symbol",
+    "companyname": "Company Name", "company": "Company Name", "name": "Company Name",
+    "marketcap": "Market Cap", "marketcapitalization": "Market Cap",
+    "no": "Rank", "rank": "Rank", "#": "Rank",
+}
+
+
+def cell_text(cell):
+    # The compact layout uses adjacent spans with no whitespace between them.
+    return " ".join(" ".join(cell.itertext()).split())
+
+
+def split_company(cell):
+    # Do not guess tickers from company names. Check the visible symbol
+    # against the linked stock, retaining the displayed share-class notation.
+    links = cell.xpath(".//a[@href]")
+    if len(links) != 1:
+        raise ValueError("公司列缺少唯一的股票链接")
+    match = re.fullmatch(
+        r"(?:https://stockanalysis\.com)?/stocks/([a-z0-9.-]+)/?", links[0].get("href"), re.I
+    )
+    if not match:
+        raise ValueError("无法识别公司列的股票链接")
+    ticker = match[1].upper().replace("-", ".")
+    parts = cell_text(cell).split()
+    if len(parts) >= 2:
+        for pos in (-1, 0):
+            if parts[pos].upper().replace("-", ".") == ticker:
+                symbol = parts.pop(pos).upper()
+                return " ".join(parts), symbol
+    raise ValueError(f"公司列与股票链接的代码不一致 ({ticker})")
+
+
+def parse_stock_table(markup, required_columns):
+    document = html.fromstring(markup)
+    seen = []
+    for table in document.xpath("//table"):
+        rows = table.xpath("./thead/tr | ./tbody/tr | ./tr")
+        if len(rows) < 2:
+            continue
+        names = [cell_text(c) for c in rows[0].xpath("./th | ./td")]
+        seen.append(names)
+        columns = [TABLE_ALIASES.get(re.sub(r"[^a-z]", "", n.lower()) or n, n)
+                   for n in names]
+        merged = "Company Name" in columns and "Symbol" not in columns
+        if not required_columns <= (set(columns) | ({"Symbol"} if merged else set())):
+            continue
+        fields = [(i, key) for i, key in enumerate(columns) if key in required_columns or key == "Rank"]
+        if len({key for _, key in fields}) != len(fields):
+            raise ValueError("行情表包含重复的列")
+        records = []
+        for row in rows[1:]:
+            cells = row.xpath("./td | ./th")
+            if len(cells) != len(columns):
+                raise ValueError("股票表行列数不匹配")
+            record = {key: cell_text(cells[i]) for i, key in fields}
+            if merged:
+                record["Company Name"], record["Symbol"] = split_company(cells[columns.index("Company Name")])
+            record["Symbol"] = record["Symbol"].upper()
+            if not record["Symbol"] or not normalize_company_name(record["Company Name"]):
+                raise ValueError("股票代码或公司名称缺失")
+            records.append(record)
+        result = pd.DataFrame(records)
+        # The sector list must cover all pages, even when its last page is full.
+        for heading in document.xpath("//h2"):
+            total = re.fullmatch(r"([\d,]+) (?:Stocks|Companies)", cell_text(heading), re.I)
+            if total:
+                result.attrs["total"] = int(total[1].replace(",", ""))
+                break
+        print(f"StockAnalysis: {len(result)} rows, {'combined' if merged else 'separate'} company/symbol")
+        return result
+    raise ValueError(f"行情表缺少必要列，收到 {str(seen)[:160]}")
+
+
+def read_stock_table(url, required_columns, start=1):
     last_error = None
     for attempt in range(3):
         try:
-            response = requests.get(
+            response = SESSION.get(
                 url, headers={**headers(), "Accept": "text/html",
                               "Cache-Control": "no-cache"}, timeout=(8, 20),
             )
             response.raise_for_status()
-            for candidate in pd.read_html(StringIO(response.text)):
-                candidate = candidate.copy()
-                candidate.columns = [
-                    aliases.get(re.sub(r"[^a-z]", "", str(c).lower()), c)
-                    for c in candidate.columns
-                ]
-                if candidate.columns.is_unique and required_columns.issubset(set(candidate.columns)):
-                    if not candidate.empty:
-                        return candidate
-            raise RuntimeError(f"Could not find the expected stock table at {url}.")
+            table = parse_stock_table(response.text, required_columns)
+            # Reject repeated pages and gaps if the server switches layouts.
+            if "Rank" in table:
+                ranks = [int(v.replace(",", "")) for v in table["Rank"]]
+                if ranks != list(range(start, start + len(table))):
+                    raise ValueError(f"分页排名不连续，应从第 {start} 名开始，实际从第 {ranks[0]} 名开始")
+            elif start != 1:
+                raise ValueError("缺少排名，无法核验分页")
+            return table
         except Exception as exc:
             last_error = exc
-            print(f"Stock table attempt {attempt + 1}/3 failed: {exc}", flush=True)
+            print(f"Stock table attempt {attempt + 1}/3 failed at {url}: {exc}", flush=True)
             if attempt < 2:
                 time.sleep(2 ** (attempt + 1))
-    raise RuntimeError(f"Stock table unavailable at {url}: {last_error}") from last_error
+    raise RuntimeError(f"StockAnalysis 表格读取失败 ({url})，{last_error}") from last_error
 
 
 def fetch_exchange(exchange, url):
-    table = read_stock_table(
-        url,
-        {"Symbol", "Company Name", "Market Cap"},
-    )
-
-    table = table[["Symbol", "Company Name", "Market Cap"]].copy()
-    table.columns = ["Symbol", "Company", "MarketCapRaw"]
+    # The classic list has 500 rows. The compact view serves only 100 per
+    # page, so collect consecutive pages before applying the original rules.
+    columns = {"Symbol", "Company Name", "Market Cap"}
+    first = read_stock_table(url, columns)
+    pages = [first]
+    count = len(first)
+    for page in range(2, 11):
+        if count >= LIST_SIZE:
+            break
+        try:
+            more = read_stock_table(f"{url}?page={page}", columns, start=count + 1)
+        except RuntimeError:
+            # Some servers serve the compact list only at the base URL.
+            # Restart with a full first page instead of joining ranks 1-100
+            # to 501-1000, which would silently omit eligible companies.
+            full = read_stock_table(f"{url}?page=1", columns)
+            if len(full) < LIST_SIZE:
+                raise
+            pages = [full]
+            break
+        pages.append(more)
+        count += len(more)
+    table = pd.concat(pages, ignore_index=True)
+    if table["Symbol"].duplicated().any():
+        raise ValueError(f"{exchange} 行情表含有重复股票代码")
+    table = table.rename(columns={"Company Name": "Company"})
     table["Exchange"] = exchange
-    table["MarketCap"] = table["MarketCapRaw"].map(parse_market_cap)
-
-    table = table.dropna(
-        subset=["Symbol", "Company", "MarketCap"]
-    )
-    table = table[table["MarketCap"] > 0]
-
-    if table["Symbol"].nunique() < LIST_SIZE:
-        raise RuntimeError(f"{exchange} market-cap list has fewer than {LIST_SIZE} valid symbols")
-    return table[
-        ["Symbol", "Company", "Exchange", "MarketCap"]
-    ]
+    table["MarketCap"] = table["Market Cap"].map(parse_market_cap)
+    if len(table) < LIST_SIZE or not table["MarketCap"].map(
+            lambda v: pd.notna(v) and math.isfinite(v) and v > 0).all():
+        raise ValueError(f"{exchange} 行情表不足 {LIST_SIZE} 行或包含无效市值")
+    print(f"{exchange}: {len(table)} valid symbols")
+    return table[["Symbol", "Company", "Exchange", "MarketCap"]]
 
 
 def fetch_financial_identifiers():
     financial_symbols = set()
     financial_company_keys = set()
     first_page_size = None
+    total = None
+    count = 0
 
     for page in range(1, 21):
         url = FINANCIALS_URL
         if page > 1:
             url = f"{FINANCIALS_URL}?page={page}"
 
-        try:
-            table = read_stock_table(
-                url,
-                {"Symbol", "Company Name"},
-            )
-        except Exception:
-            # A failed intermediate page is not proof that pagination ended.
-            # Never publish a potentially incomplete financial exclusion list.
-            raise
-
-        rows = table[["Symbol", "Company Name"]].dropna().copy()
-
-        # StockAnalysis paginates this sector list. A short final page
-        # is a normal end of results, not a failed request for another page.
+        table = read_stock_table(url, {"Symbol", "Company Name"}, start=count + 1)
         if first_page_size is None:
-            first_page_size = len(rows)
+            first_page_size = len(table)
+            total = table.attrs.get("total")
+        count += len(table)
+        symbols = set(table["Symbol"])
+        if len(symbols) != len(table) or symbols & financial_symbols:
+            raise ValueError(f"金融板块第 {page} 页包含重复股票代码")
+        financial_symbols.update(symbols)
+        financial_company_keys.update(table["Company Name"].map(normalize_company_name))
 
-        symbols = (
-            rows["Symbol"]
-            .astype(str)
-            .str.strip()
-            .str.upper()
-        )
-
-        company_keys = rows["Company Name"].map(
-            normalize_company_name
-        )
-
-        before_symbols = len(financial_symbols)
-        before_companies = len(financial_company_keys)
-
-        financial_symbols.update(symbols.tolist())
-        financial_company_keys.update(company_keys.tolist())
-
-        if (
-            len(financial_symbols) == before_symbols
-            and len(financial_company_keys) == before_companies
-        ):
-            break
-        if page > 1 and len(rows) < first_page_size:
+        if total is not None:
+            if count == total:
+                break
+            if count > total or len(table) < first_page_size:
+                raise ValueError(f"金融板块行数不符，应有 {total} 行，收到 {count} 行")
+        elif len(table) < first_page_size:
             break
     else:
         raise RuntimeError("Financial-sector pagination exceeded the safety limit")
@@ -312,6 +376,13 @@ def fetch_current_lists():
     ].copy()
 
     ex_financials_top125 = rank_list(nonfinancial)
+
+    # A smaller page size must not truncate either ranking after deduplication
+    # and sector exclusions. The source is ranked by descending market cap.
+    cutoff = ex_financials_top125.iloc[-1]["MarketCap"]
+    for frame in frames:
+        if frame.iloc[-1]["MarketCap"] >= cutoff:
+            raise ValueError(f"{frame.iloc[0]['Exchange']} 行情范围不足以核验非金融榜第 125 名")
 
     return {
         "All": all_top125,

@@ -163,7 +163,14 @@ def run_module(name: str, runner=subprocess.run) -> dict:
             logs.append(f"--- {script} (exit {process.returncode}) ---\n{output}")
             print(output, flush=True)
             if process.returncode:
-                raise RuntimeError(f"{script} exited with code {process.returncode}")
+                reason = f"{script} exited with code {process.returncode}"
+                # Surface the final provider/validation error for the ranking.
+                # Keep the complete traceback in the existing module log.
+                if name == "top125" and output.strip():
+                    last = output.strip().splitlines()[-1]
+                    if last.startswith(("RuntimeError: ", "ValueError: ")):
+                        reason = last.split(": ", 1)[1][:350]
+                raise RuntimeError(reason)
         validate_module(name)
         fallback = [line.strip() for line in "\n".join(logs).splitlines()
                     if "using local cache" in line.lower()

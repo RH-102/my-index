@@ -6,9 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Index Dashboard</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -223,6 +220,7 @@
     }
 
     .status-card {
+      overflow-wrap: anywhere;
       background: #fff;
       border: 1px solid #d1d5db;
       border-left: 4px solid #16833b;
@@ -235,6 +233,7 @@
     .status-card.warning { border-left-color: #b45309; background: #fffbeb; }
     .status-card.failed { border-left-color: #c62828; background: #fef2f2; }
     .status-detail { display: block; color: #555; font-size: 12px; }
+    .status-detail summary, #retryStatus { cursor: pointer; }
     .data-warning { display: block; color: #92400e; font-size: 12px; margin-top: 5px; }
     .chart-status { margin-top: 12px; font-size: 13px; color: #555; line-height: 1.6; }
     .chart-status.warning { color: #92400e; }
@@ -269,6 +268,8 @@
   <div id="dataStatus" class="data-status" role="status" aria-live="polite">
     <div class="status-card warning">正在核验数据更新状态…</div>
   </div>
+  <script src="data-status.js?v=20261204"
+          onerror="document.querySelector('#dataStatus .status-card').textContent='状态脚本加载失败，请刷新页面重试。'"></script>
 
   <div class="cards">
     <div class="card">
@@ -347,8 +348,9 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="benchmark-chart.js?v=20260924-status"></script>
-<script src="data-status.js?v=20260928-valuation"></script>
 <script src="valuation.js?v=20260928"></script>
 <script>
 let holdingsData = [];
@@ -492,7 +494,7 @@ function renderRiskDashboard(rows) {
         <div class="risk-summary-value">
           <span class="risk-badge risk-${level}">${escapeHTML(row.Rating)}</span>
         </div>
-        ${DataStatus.riskDateNote(row)}
+        ${window.DataStatus?.riskDateNote(row) || `<span class="risk-small">数据截至 ${escapeHTML(row.DataDate)}</span>`}
       </div>
     `;
   }).join("");
@@ -520,7 +522,7 @@ function renderRiskDashboard(rows) {
         <td>
           ${escapeHTML(row.CurrentValue)}
           <span class="risk-small">${escapeHTML(row.DataDate)}</span>
-          ${DataStatus.riskDateNote(row)}
+          ${window.DataStatus?.riskDateNote(row) || ""}
         </td>
         <td>${escapeHTML(row.HistoryPercentile)}</td>
         <td>${escapeHTML(row.RecentChange)}</td>
