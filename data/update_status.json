@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-04T10:47:40.249881+00:00",
-  "expected_market_date": "2026-12-03",
-  "next_update_due_at": "2026-12-05T00:00:00+00:00",
+  "generated_at": "2026-12-05T03:01:58.238581+00:00",
+  "expected_market_date": "2026-12-04",
+  "next_update_due_at": "2026-12-08T00:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-03",
+      "data_date": "2026-12-04",
       "freshness": "current"
     },
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-03",
+      "data_date": "2026-12-04",
       "freshness": "current"
     },
     "risk": {
@@ -63,8 +63,8 @@
         },
         {
           "indicator": "HY OAS 3M Change",
-          "data_date": "2026-12-01",
-          "age_days": 3,
+          "data_date": "2026-12-02",
+          "age_days": 2,
           "max_age_days": 7,
           "stale": false
         },
@@ -84,8 +84,8 @@
       "indicators": [
         {
           "indicator": "S&P 500",
-          "data_date": "2026-11-20",
-          "age_days": 14,
+          "data_date": "2026-12-04",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         },
@@ -100,10 +100,11 @@
       "freshness": "current"
     },
     "top125": {
-      "state": "success",
-      "message": "更新完成",
+      "state": "failed",
+      "message": "本次更新失败，已保留上一份完整数据",
+      "error": "update_top100.py exited with code 1",
       "data_date": "2026-12-03",
-      "freshness": "current",
+      "freshness": "stale",
       "pending_official_dates": [
         "2026-12-02"
       ]
