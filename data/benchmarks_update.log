@@ -1,6 +1,6 @@
 --- update_benchmarks.py (exit 0) ---
 SUCCESS
 Benchmark base date: 2026-08-12 = 100
-Latest benchmark date: 2026-12-04
-Nasdaq-100 return: -9.57%
-S&P 500 return: -5.83%
+Latest benchmark date: 2026-12-07
+Nasdaq-100 return: -11.06%
+S&P 500 return: -6.79%

@@ -1,26 +1,7 @@
 --- update_top100.py (exit 0) ---
-Downloading NASDAQ market-cap list...
-StockAnalysis: 500 rows, separate company/symbol
-NASDAQ: 500 valid symbols
-Downloading NYSE market-cap list...
-StockAnalysis: 500 rows, separate company/symbol
-NYSE: 500 valid symbols
-StockAnalysis: 500 rows, separate company/symbol
-StockAnalysis: 500 rows, separate company/symbol
-Restarting financial-sector pagination: 金融板块第 2 页包含重复股票代码 AGXI
-StockAnalysis: 500 rows, separate company/symbol
-StockAnalysis: 500 rows, separate company/symbol
-StockAnalysis: 91 rows, separate company/symbol
-Financial-sector symbols loaded: 1091
-Financial-sector companies loaded: 1087
-Refreshed daily Top 125 rankings for 2026-12-04.
 Official share verification incomplete for 2026-12-02: 151 symbols still missing.
 PendingOfficial snapshot 2026-12-02 still awaits complete official share verification.
-
-SUCCESS
-Snapshot dates stored: 5
-List types stored: 2
-Rows stored: 1250
+Quarterly Top 125 history is already up to date.
 
 --- sanitize_top100.py (exit 0) ---
 Top 125 sanity check: no corrections needed.
