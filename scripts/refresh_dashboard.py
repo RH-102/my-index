@@ -235,11 +235,14 @@ def describe_module(name: str, result: dict, now: datetime, clock: dict) -> dict
                 limit = RISK_MAX_AGE_DAYS[label]
                 indicators.append({"indicator": label, "data_date": as_of,
                                    "age_days": age, "max_age_days": limit,
-                                   "stale": age is None or age > limit})
+                                   "stale": age is None or age < 0 or age > limit})
             if not indicators:
                 raise ValueError("No dated risk indicators")
             result["indicators"] = indicators
-            result["freshness"] = "stale" if any(row["stale"] for row in indicators) else "current"
+            allocation = [row for row in read_csv("risk_dashboard.csv")
+                          if row["Indicator"] == "S&P 500建议持仓"]
+            result["allocation_suspended"] = bool(allocation and allocation[0].get("CurrentValue") == "暂不可用")
+            result["freshness"] = "stale" if any(row["stale"] for row in indicators) or result["allocation_suspended"] else "current"
     except Exception as exc:
         result.update(freshness="unknown", message="数据状态无法核验", error=str(exc))
     return result

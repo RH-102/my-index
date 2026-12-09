@@ -34,3 +34,16 @@ test('failed status shows escaped cause, retained date, expected date and log', 
   assert.match(html, /数据截至 2026-12-03.*应更新至 2026-12-04/);
   assert.match(html, /data\/top125_update.log/);
 });
+
+test('stale or future risk input cannot be displayed as a current rating', () => {
+  const ctx = {window:{}, document:{getElementById:() => ({})}, AbortController,
+    fetch:() => new Promise(() => {}), setTimeout:() => 0};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data-status.js'),'utf8'), ctx);
+  const stale = ctx.window.DataStatus.riskIsStale;
+  const now = new Date('2026-12-09T12:00:00Z');
+  const row = {Indicator:'S&P 500 Forward P/E', DataDate:'2026-08-05'};
+  assert.equal(stale(row, now), true);
+  assert.equal(stale({...row, DataDate:'2026-12-08'}, now), false);
+  assert.equal(stale({...row, DataDate:'2026-12-10'}, now), true);
+  assert.equal(stale({Indicator:'S&P 500建议持仓',Rating:'暂不可用'}, now), true);
+});

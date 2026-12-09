@@ -3,7 +3,7 @@
   const maxAgeDays = {
     "Nasdaq-100 Forward P/E": 14, "S&P 500 Forward P/E": 14,
     "Nasdaq Cushion": 14, "S&P 500 Cushion": 14,
-    "科技/AI估值风险": 14, "整体美股估值风险": 14,
+    "科技/AI估值风险": 14, "整体美股估值风险": 14, "S&P 500建议持仓": 14,
     "DFII10 (10Y Real Yield)": 7, "HY OAS 3M Change": 7,
     "C&I SLOOS": 150, "Credit-to-GDP Gap": 210
   };
@@ -13,12 +13,27 @@
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
   }
 
+  function riskIsStale(row, now = new Date()) {
+    if (row.Rating === "暂不可用") return true;
+    const limit = maxAgeDays[row.Indicator];
+    if (limit === undefined) return false;
+    const date = (String(row.DataDate || "").match(/\d{4}-\d{2}-\d{2}/g) || []).sort()[0];
+    if (!date) return true;
+    const parts = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+    const part = name => parts.find(p => p.type === name).value;
+    const today = Date.UTC(+part("year"), +part("month") - 1, +part("day"));
+    const age = (today - Date.parse(date + "T00:00:00Z")) / 86400000;
+    return !Number.isFinite(age) || age < 0 || age > limit;
+  }
+
   function riskDateNote(row) {
     const limit = maxAgeDays[row.Indicator];
     if (limit === undefined) return "";
     const dates = String(row.DataDate || "").match(/\d{4}-\d{2}-\d{2}/g) || [];
     const date = dates.sort()[0];
-    if (!date) return '<span class="data-warning">来源日期缺失，时效无法核验</span>';
+    if (riskIsStale(row)) {
+      return '<span class="data-warning">' + (date ? '历史数据截至 ' + escape(date) + '；不作为当前评级' : '关键输入缺失或超期；当前评级不可用') + '</span>';
+    }
     const summaryDate = row.RowType === "Summary"
       ? `<span class="risk-small">评级依据截至 ${escape(date)}</span>` : "";
     return summaryDate;
@@ -73,6 +88,9 @@
             "</details>";
         }
       }
+      if (key === "risk" && module.allocation_suspended) {
+        extra += '<span class="data-warning">关键模型输入超期或缺失，仓位建议已暂停</span>';
+      }
       if (key === "top125" && (module.pending_official_dates || []).length) {
         extra += `<span class="data-warning">历史快照 ${escape(module.pending_official_dates.join("、"))} 待官方股数核验</span>`;
       }
@@ -117,6 +135,6 @@
     }
   }
 
-  window.DataStatus = { render, riskDateNote };
+  window.DataStatus = { render, riskDateNote, riskIsStale };
   load();
 })();

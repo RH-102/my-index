@@ -28,6 +28,21 @@ def page(start, size, total=500, combined=True):
 
 
 class StockTables(unittest.TestCase):
+    def test_delayed_daily_capture_uses_last_closed_session_only(self):
+        from datetime import datetime, date
+        cases = [
+            ("2026-12-09T03:00:00-05:00", date(2026, 12, 8)),
+            ("2026-12-09T04:00:00-05:00", None),
+            ("2026-12-09T15:00:00-05:00", None),
+            ("2026-12-09T16:31:00-05:00", date(2026, 12, 9)),
+            ("2026-12-06T12:00:00-05:00", date(2026, 12, 4)),
+            ("2026-11-27T13:31:00-05:00", date(2026, 11, 27)),
+        ]
+        for instant, expected in cases:
+            with self.subTest(instant=instant):
+                self.assertEqual(top.daily_capture_date(datetime.fromisoformat(instant)), expected)
+
+
     def test_both_formats_preserve_company_and_share_class(self):
         for combined in (True, False):
             table = top.parse_stock_table(page(1, 1, combined=combined), FIELDS)

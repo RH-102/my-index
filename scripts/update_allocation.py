@@ -21,6 +21,8 @@ from io import StringIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import re
+
 import numpy as np
 import pandas as pd
 import requests
@@ -49,6 +51,32 @@ OUTPUT_COLUMNS = [
     "RecentChange", "Rating", "RatingLevel", "DataDate", "Source",
     "Note", "UpdatedAt",
 ]
+
+
+ALLOCATION_MAX_AGE = {
+    "S&P 500 Forward P/E": 14, "DFII10 (10Y Real Yield)": 7,
+    "HY OAS 3M Change": 7, "C&I SLOOS": 150, "Credit-to-GDP Gap": 210,
+}
+
+
+def allocation_input_issues(frame: pd.DataFrame, today) -> list[str]:
+    """Fail closed for stale, missing, ambiguous or future-dated model inputs."""
+    issues = []
+    for label, limit in ALLOCATION_MAX_AGE.items():
+        rows = frame.loc[frame["Indicator"].eq(label), "DataDate"]
+        dates = re.findall(r"\d{4}-\d{2}-\d{2}", str(rows.iloc[0])) if len(rows) == 1 else []
+        if not dates:
+            issues.append(f"{label}: missing/ambiguous observation date")
+            continue
+        try:
+            as_of = datetime.strptime(min(dates), "%Y-%m-%d").date()
+        except ValueError:
+            issues.append(f"{label}: invalid observation date")
+            continue
+        age = (today - as_of).days
+        if age < 0 or age > limit:
+            issues.append(f"{label}: {as_of} ({age} days; limit {limit})")
+    return issues
 
 
 def clip(value: float, low=0.0, high=1.0) -> float:

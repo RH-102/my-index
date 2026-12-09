@@ -492,7 +492,7 @@ function renderRiskDashboard(rows) {
       <div class="risk-summary-card" title="${escapeHTML(row.Note)}">
         <div class="risk-summary-title">${escapeHTML(row.Indicator)}</div>
         <div class="risk-summary-value">
-          <span class="risk-badge risk-${level}">${escapeHTML(row.Rating)}</span>
+          ${window.DataStatus?.riskIsStale(row) ? '<span class="data-warning">暂不可用</span>' : `<span class="risk-badge risk-${level}">${escapeHTML(row.Rating)}</span>`}
         </div>
         ${window.DataStatus?.riskDateNote(row) || `<span class="risk-small">数据截至 ${escapeHTML(row.DataDate)}</span>`}
       </div>
@@ -526,7 +526,7 @@ function renderRiskDashboard(rows) {
         </td>
         <td>${escapeHTML(row.HistoryPercentile)}</td>
         <td>${escapeHTML(row.RecentChange)}</td>
-        <td><span class="risk-badge risk-${level}">${escapeHTML(row.Rating)}</span></td>
+        <td>${window.DataStatus?.riskIsStale(row) ? '<span class="data-warning">历史评级</span>' : `<span class="risk-badge risk-${level}">${escapeHTML(row.Rating)}</span>`}</td>
       </tr>
     `;
   });

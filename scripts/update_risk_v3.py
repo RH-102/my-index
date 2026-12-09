@@ -133,12 +133,18 @@ def _cached_refresh(path: Path, label: str, fetcher, min_rows: int) -> pd.DataFr
 def fetch_forward_pe_cached(url: str, label: str) -> pd.DataFrame:
     path = CACHE_NDX if "Nasdaq" in label else CACHE_SPX
     min_rows = 500 if "Nasdaq" in label else 800
-    return _cached_refresh(
+    frame = _cached_refresh(
         path,
         label,
         lambda: v2.fetch_forward_pe(url, label),
         min_rows,
     )
+    as_of = frame.iloc[-1]["Date"].date()
+    age = (datetime.now(base.TIMEZONE).date() - as_of).days
+    if age < 0 or age > 14:
+        print(f"WARNING: {label} exact historical source is out of date ({as_of}, {age} days). "
+              "Retaining the original methodology; do not splice independent estimates into this series.")
+    return frame
 
 
 def _normalise_treasury_frame(frame: pd.DataFrame) -> pd.DataFrame:

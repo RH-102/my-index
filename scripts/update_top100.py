@@ -433,6 +433,31 @@ def market_closed_today(now):
     return not schedule.empty and now >= schedule.iloc[-1]["market_close"] + timedelta(minutes=30)
 
 
+def daily_capture_date(now):
+    """Last completed NYSE session, only while a live list can represent its close.
+
+    Overnight retries may recover yesterday's close before the next trading
+    day's premarket starts. Never relabel a live intraday list as a past close.
+    """
+    now = now.astimezone(TIMEZONE)
+    schedule = mcal.get_calendar("NYSE").schedule(
+        start_date=now.date() - timedelta(days=14),
+        end_date=now.date() + timedelta(days=14),
+    )
+    completed = schedule[schedule["market_close"] + timedelta(minutes=30) <= now]
+    if completed.empty:
+        return None
+    day = completed.index[-1].date()
+    following = schedule[schedule.index > completed.index[-1]]
+    if following.empty:
+        return None
+    next_day = following.index[0].date()
+    cutoff = datetime.combine(next_day, datetime.min.time(), tzinfo=TIMEZONE) + timedelta(hours=4)
+    if now >= cutoff:
+        return None
+    return day
+
+
 def make_snapshot(
     ranked,
     list_type,
@@ -747,8 +772,7 @@ def build_verified_official_lists(snapshot_date, provisional_lists):
             f"{snapshot_date.isoformat()}: "
             f"{len(missing_shares)} symbols still missing."
         )
-        if len(missing_shares) <= 20:
-            print("Missing symbols: " + ", ".join(missing_shares))
+        print("Missing official-share symbols: " + ", ".join(missing_shares))
         return None
 
     prices = fetch_snapshot_close_prices(
@@ -819,19 +843,25 @@ def main():
     current_lists = None
     changed = False
 
-    # Keep a rolling daily view separate from dated snapshots. Only refresh
-    # after the NYSE session closes; preserve it on holidays and weekends.
-    if can_capture_today:
+    # Daily recovery is independent of historical official-share verification.
+    # A delayed job can capture the last close before the next premarket.
+    capture_date = daily_capture_date(now)
+    latest_rows = history[history["SnapshotDate"].astype(str) == LATEST_KEY]
+    latest_dates = set(latest_rows["DataDate"].astype(str))
+    if capture_date is not None and (can_capture_today or latest_dates != {capture_date.isoformat()}):
         current_lists = fetch_current_lists()
+        if daily_capture_date(datetime.now(TIMEZONE)) != capture_date:
+            raise RuntimeError("Ranking fetch crossed the safe close-capture window; retry after market close.")
+        source = "StockAnalysis" if capture_date == today else "StockAnalysis - overnight close capture (session date inferred)"
         latest_snapshots = [
-            make_snapshot(ranked, list_type, today, today, "Daily", "StockAnalysis")
+            make_snapshot(ranked, list_type, capture_date, capture_date, "Daily", source)
             for list_type, ranked in current_lists.items()
         ]
         for snapshot in latest_snapshots:
             snapshot["SnapshotDate"] = LATEST_KEY
         history = replace_snapshot(history, LATEST_KEY, latest_snapshots)
         changed = True
-        print(f"Refreshed daily Top 125 rankings for {today.isoformat()}.")
+        print(f"Refreshed daily Top 125 rankings for {capture_date.isoformat()} ({source}).")
 
     for target in snapshot_targets:
         target_text = target.isoformat()

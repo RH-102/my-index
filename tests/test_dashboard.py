@@ -18,6 +18,20 @@ import refresh_dashboard as refresh
 
 
 class DashboardTests(unittest.TestCase):
+    def test_allocation_guard_rejects_stale_and_future_consensus(self):
+        from datetime import date
+        import update_allocation as allocation
+        today = date(2026, 12, 9)
+        frame = pd.DataFrame([{"Indicator": key, "DataDate": "2026-12-08"}
+                              for key in allocation.ALLOCATION_MAX_AGE])
+        self.assertEqual(allocation.allocation_input_issues(frame, today), [])
+        mask = frame["Indicator"].eq("S&P 500 Forward P/E")
+        for value in ("2026-08-05", "2026-12-10", "", "2026-12-99"):
+            frame.loc[mask, "DataDate"] = value
+            self.assertTrue(allocation.allocation_input_issues(frame, today))
+        self.assertTrue(allocation.allocation_input_issues(frame[~mask], today))
+
+
     def test_cushion_current_and_changes_share_the_observation_date(self):
         dates = pd.date_range("2024-01-01", "2025-08-01", freq="MS")
         pe = pd.DataFrame({"Date": dates, "Value": [20 + i / 10 for i in range(len(dates))]})

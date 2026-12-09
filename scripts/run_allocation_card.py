@@ -10,6 +10,8 @@ Valuation V, Drawdown D, and Credit Peak M remain diagnostic / re-entry signals;
 they do not directly reduce the normal allocation. No 5% rounding is applied.
 """
 
+from datetime import datetime
+
 import pandas as pd
 
 import update_allocation
@@ -45,6 +47,31 @@ def implied_forward_eps_compat(pe: pd.DataFrame, spx: pd.DataFrame) -> pd.DataFr
 def as_number(value, default=0.0):
     number = pd.to_numeric(value, errors="coerce")
     return default if pd.isna(number) else float(number)
+
+
+def suspend_if_inputs_stale():
+    # Keep the prior model history/state unchanged; do not append a fresh
+    # allocation calculated from stale consensus earnings or credit inputs.
+    path = update_allocation.DASHBOARD_FILE
+    frame = pd.read_csv(path)
+    now = datetime.now(update_allocation.TIMEZONE)
+    issues = update_allocation.allocation_input_issues(frame, now.date())
+    if not issues:
+        return False
+    frame = frame[~frame["Indicator"].eq("S&P 500建议持仓")].copy()
+    row = {key: "" for key in update_allocation.OUTPUT_COLUMNS}
+    row.update(RowType="Summary", Indicator="S&P 500建议持仓",
+               CurrentValue="暂不可用", Rating="暂不可用", RatingLevel=0,
+               DataDate="", Source="V3.2-Alpha model / input freshness guard",
+               Note="关键输入超期或缺失，暂停计算；" + "; ".join(issues),
+               UpdatedAt=now.isoformat())
+    pd.concat([frame, pd.DataFrame([row])], ignore_index=True).to_csv(path, index=False)
+    print("WARNING: allocation suspended: " + "; ".join(issues))
+    return True
+
+
+if suspend_if_inputs_stale():
+    raise SystemExit(0)
 
 
 # Pandas can preserve different datetime resolutions when the source CSVs were
@@ -150,6 +177,7 @@ if mask.any():
         f"EPS revision 3M {eps_revision*100:+.2f}%."
     )
 
+    frame.loc[mask, "DataDate"] = f"SPX {latest.get('Date', '')}; EPS {consensus_date}"
     frame.loc[mask, "CurrentValue"] = current_value
     frame.loc[mask, "RecentChange"] = recent_change
     frame.loc[mask, "Source"] = "V3.2-Alpha model / local cached market data"
