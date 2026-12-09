@@ -2,8 +2,10 @@
 Fetching exact index forward P/E histories from History of Market...
 Nasdaq-100 forward P/E: 1239 observations, 2001-04-27 to 2026-08-05
 Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2026-08-05
+WARNING: Nasdaq-100 exact historical source is out of date (2026-08-05, 126 days). Retaining the original methodology; do not splice independent estimates into this series.
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
+WARNING: S&P 500 exact historical source is out of date (2026-08-05, 126 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
 Saved local cache risk_source_dfii10.csv: 5987 observations through 2026-12-08
 Local DFII10 history: 5987 observations, 2003-01-02 to 2026-12-08
@@ -36,16 +38,7 @@ C&I SLOOS percentile: 53.1%
 C&I SLOOS rating: 🟢安全
 
 --- run_allocation_card.py (exit 0) ---
-Saved risk_source_sp500_price.csv: 9554 observations through 2026-12-08
-SUCCESS
-S&P 500 date: 2026-12-08
-S&P 500 close: 7257.08; ATH: 7818.93; drawdown: 7.19%
-Daily estimated Forward P/E: 18.90x
-Cushion: 2.41%; V=0.364; D_eff=0.000; O=0.237
-Crisis R=0.050; R_eff=0.050; E=0.000; Gate=0
-Suggested S&P 500 allocation: 52.9%
-Published V3.2-Alpha S&P 500 suggested allocation as summary card
-V3.2-Alpha allocation: 98.5% (R_eff=0.050, E=0.000, Gate=0)
+WARNING: allocation suspended: S&P 500 Forward P/E: 2026-08-05 (126 days; limit 14)
 
 --- snapshot_risk_dashboard.py (exit 0) ---
 Saved 11 dashboard rows for 2026-12-09; history now has 869 rows.
