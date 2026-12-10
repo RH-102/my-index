@@ -1,9 +1,35 @@
 --- update_top100.py (exit 0) ---
+Downloading NASDAQ market-cap list...
+StockAnalysis: 100 rows, combined company/symbol
+NASDAQ: verified 2026-12-09 regular closes for AAPL, NVDA.
+StockAnalysis: 500 rows, combined company/symbol
+NASDAQ: StockAnalysis 表格读取失败 (https://stockanalysis.com/list/nasdaq-stocks/?page=2)，分页排名不连续，应从第 101 名开始，实际从第 501 名开始. Restarting with an explicit first page.
+StockAnalysis: 500 rows, combined company/symbol
+NASDAQ: verified 2026-12-09 regular closes for AAPL, NVDA.
+NASDAQ: 500 valid symbols
+Downloading NYSE market-cap list...
+StockAnalysis: 100 rows, combined company/symbol
+NYSE: verified 2026-12-09 regular closes for JPM, TSM.
+StockAnalysis: 500 rows, combined company/symbol
+NYSE: StockAnalysis 表格读取失败 (https://stockanalysis.com/list/nyse-stocks/?page=2)，分页排名不连续，应从第 101 名开始，实际从第 501 名开始. Restarting with an explicit first page.
+StockAnalysis: 500 rows, combined company/symbol
+NYSE: verified 2026-12-09 regular closes for JPM, TSM.
+NYSE: 500 valid symbols
+StockAnalysis: 500 rows, separate company/symbol
+StockAnalysis: 500 rows, separate company/symbol
+StockAnalysis: 88 rows, separate company/symbol
+Financial-sector symbols loaded: 1088
+Financial-sector companies loaded: 1084
+Refreshed daily Top 125 rankings for 2026-12-09 (StockAnalysis - delayed regular close capture (anchor prices verified)).
 Official share verification incomplete for 2026-12-02: 151 symbols still missing.
 Missing official-share symbols: AAPL, ABBV, ABNB, ABT, ACN, ADI, ADP, AMAT, AMD, AMGN, AMZN, ANET, ANT, APH, APP, ARM, ASML, AVGO, AXP, AZN, BA, BABA, BAC, BBVA, BHP, BKNG, BLK, BMY, BP, BRK.A, BTI, BUD, BX, C, CAT, CB, COP, COST, CRM, CRWD, CSCO, CVS, CVX, DE, DELL, DHR, DIS, ENB, ETN, FTNT, GE, GEV, GILD, GOOG, GS, GSK, HD, HDB, HSBC, IBM, IBN, INTC, ISRG, JNJ, JPM, KLAC, KO, LIN, LLY, LMT, LOW, LRCX, MA, MAR, MCD, MCK, MDT, META, MO, MPC, MRK, MRVL, MS, MSFT, MU, MUFG, NEE, NEM, NET, NFLX, NVDA, NVO, NVS, ORCL, PANW, PBR.A, PDD, PEP, PFE, PG, PGR, PH, PLD, PLTR, PM, QCOM, RIO, RTX, RY, SAN, SAP, SBUX, SCCO, SCHW, SHEL, SHOP, SKHY, SMFG, SNDK, SNOW, SNY, SO, SONY, SPCX, SPGI, SPOT, STX, SYK, T, TD, TJX, TM, TMO, TMUS, TSLA, TSM, TTE, TXN, UBER, UBS, UL, UNH, UNP, V, VRTX, VZ, WDC, WELL, WFC, WMT, XOM
 PendingOfficial snapshot 2026-12-02 still awaits complete official share verification.
-Quarterly Top 125 history is already up to date.
+
+SUCCESS
+Snapshot dates stored: 5
+List types stored: 2
+Rows stored: 1250
 
 --- sanitize_top100.py (exit 0) ---
 Top 125 sanity check: no corrections needed.
-Top 125 sanity check complete for DataDate 2026-12-08.
+Top 125 sanity check complete for DataDate 2026-12-09.

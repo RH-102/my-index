@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T11:25:18.095411+00:00",
+  "generated_at": "2026-12-10T11:30:19.608563+00:00",
   "expected_market_date": "2026-12-09",
   "next_update_due_at": "2026-12-11T00:00:00+00:00",
   "modules": {
@@ -103,8 +103,8 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-08",
-      "freshness": "stale",
+      "data_date": "2026-12-09",
+      "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
       ]
