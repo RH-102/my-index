@@ -123,6 +123,7 @@ TABLE_ALIASES = {
     "symbol": "Symbol", "ticker": "Symbol",
     "companyname": "Company Name", "company": "Company Name", "name": "Company Name",
     "marketcap": "Market Cap", "marketcapitalization": "Market Cap",
+    "stockprice": "Stock Price", "price": "Stock Price",
     "no": "Rank", "rank": "Rank", "#": "Rank",
 }
 
@@ -221,11 +222,33 @@ def read_stock_table(url, required_columns, start=1):
     raise RuntimeError(f"StockAnalysis 表格读取失败 ({url})，{last_error}") from last_error
 
 
-def fetch_exchange(exchange, url):
+def verify_regular_close(table, exchange, snapshot_date):
+    """Check source list prices against independent dated regular-session closes."""
+    anchors = {"NASDAQ": {"AAPL", "NVDA"}, "NYSE": {"JPM", "TSM"}}[exchange]
+    rows = table[table["Symbol"].isin(anchors)]
+    if set(rows["Symbol"]) != anchors or len(rows) != len(anchors):
+        raise ValueError(f"{exchange}: missing close-verification anchors")
+    prices = fetch_snapshot_close_prices(anchors, snapshot_date)
+    for _, row in rows.iterrows():
+        ticker = row["Symbol"]
+        quoted = parse_market_cap(row["Stock Price"])
+        close = prices.get(ticker)
+        if (quoted is None or close is None or not math.isfinite(quoted)
+                or not math.isfinite(close) or close <= 0
+                or not math.isclose(quoted, close, rel_tol=0, abs_tol=0.011)):
+            raise ValueError(f"{exchange}: {ticker} list price {quoted} does not match {snapshot_date} regular close {close}")
+    print(f"{exchange}: verified {snapshot_date} regular closes for {', '.join(sorted(anchors))}.")
+
+
+def fetch_exchange(exchange, url, verify_date=None):
     # The classic list has 500 rows. The compact view serves only 100 per
     # page, so collect consecutive pages before applying the original rules.
     columns = {"Symbol", "Company Name", "Market Cap"}
+    if verify_date is not None:
+        columns.add("Stock Price")
     first = read_stock_table(url, columns)
+    if verify_date is not None:
+        verify_regular_close(first, exchange, verify_date)
     pages = [first]
     count = len(first)
     for page in range(2, 11):
@@ -241,6 +264,8 @@ def fetch_exchange(exchange, url):
             full = read_stock_table(f"{url}?page=1", columns)
             if len(full) < LIST_SIZE:
                 raise
+            if verify_date is not None:
+                verify_regular_close(full, exchange, verify_date)
             pages = [full]
             break
         pages.append(more)
@@ -351,12 +376,12 @@ def rank_list(frame):
     ]
 
 
-def fetch_current_lists():
+def fetch_current_lists(verify_date=None):
     frames = []
 
     for exchange, url in SOURCES.items():
         print(f"Downloading {exchange} market-cap list...")
-        frames.append(fetch_exchange(exchange, url))
+        frames.append(fetch_exchange(exchange, url, verify_date=verify_date))
 
     combined = pd.concat(frames, ignore_index=True)
 
@@ -436,8 +461,9 @@ def market_closed_today(now):
 def daily_capture_date(now):
     """Last completed NYSE session, only while a live list can represent its close.
 
-    Overnight retries may recover yesterday's close before the next trading
-    day's premarket starts. Never relabel a live intraday list as a past close.
+    Overnight and premarket retries may recover yesterday's regular close.
+    Premarket recovery additionally requires independent close-price checks.
+    Never relabel a live intraday list as a past close.
     """
     now = now.astimezone(TIMEZONE)
     schedule = mcal.get_calendar("NYSE").schedule(
@@ -451,8 +477,9 @@ def daily_capture_date(now):
     following = schedule[schedule.index > completed.index[-1]]
     if following.empty:
         return None
-    next_day = following.index[0].date()
-    cutoff = datetime.combine(next_day, datetime.min.time(), tzinfo=TIMEZONE) + timedelta(hours=4)
+    # Leave a buffer before the next regular session starts. The source
+    # publishes extended-hours quotes separately from its regular list.
+    cutoff = following.iloc[0]["market_open"] - timedelta(minutes=15)
     if now >= cutoff:
         return None
     return day
@@ -849,10 +876,13 @@ def main():
     latest_rows = history[history["SnapshotDate"].astype(str) == LATEST_KEY]
     latest_dates = set(latest_rows["DataDate"].astype(str))
     if capture_date is not None and (can_capture_today or latest_dates != {capture_date.isoformat()}):
-        current_lists = fetch_current_lists()
+        # A delayed capture must prove the list still reflects the intended
+        # regular close, rather than a live premarket or stale prior quote.
+        verify_date = capture_date if capture_date != today else None
+        current_lists = fetch_current_lists(verify_date=verify_date)
         if daily_capture_date(datetime.now(TIMEZONE)) != capture_date:
             raise RuntimeError("Ranking fetch crossed the safe close-capture window; retry after market close.")
-        source = "StockAnalysis" if capture_date == today else "StockAnalysis - overnight close capture (session date inferred)"
+        source = "StockAnalysis" if capture_date == today else "StockAnalysis - delayed regular close capture (anchor prices verified)"
         latest_snapshots = [
             make_snapshot(ranked, list_type, capture_date, capture_date, "Daily", source)
             for list_type, ranked in current_lists.items()

@@ -32,7 +32,11 @@ class StockTables(unittest.TestCase):
         from datetime import datetime, date
         cases = [
             ("2026-12-09T03:00:00-05:00", date(2026, 12, 8)),
-            ("2026-12-09T04:00:00-05:00", None),
+            ("2026-12-09T04:00:00-05:00", date(2026, 12, 8)),
+            ("2026-12-09T06:25:00-05:00", date(2026, 12, 8)),
+            ("2026-12-09T09:14:00-05:00", date(2026, 12, 8)),
+            ("2026-12-09T09:15:00-05:00", None),
+            ("2026-12-09T09:30:00-05:00", None),
             ("2026-12-09T15:00:00-05:00", None),
             ("2026-12-09T16:31:00-05:00", date(2026, 12, 9)),
             ("2026-12-06T12:00:00-05:00", date(2026, 12, 4)),
@@ -42,6 +46,21 @@ class StockTables(unittest.TestCase):
             with self.subTest(instant=instant):
                 self.assertEqual(top.daily_capture_date(datetime.fromisoformat(instant)), expected)
 
+
+    def test_delayed_capture_requires_matching_regular_close_prices(self):
+        from datetime import date
+        import pandas as pd
+        day = date(2026, 12, 9)
+        table = pd.DataFrame({"Symbol": ["AAPL", "NVDA"], "Stock Price": ["352.27", "132.82"]})
+        with patch.object(top, "fetch_snapshot_close_prices", return_value={"AAPL": 352.27, "NVDA": 132.82}):
+            top.verify_regular_close(table, "NASDAQ", day)
+            with self.assertRaises(ValueError):
+                top.verify_regular_close(table.assign(**{"Stock Price": ["348.46", "134.00"]}), "NASDAQ", day)
+            with self.assertRaises(ValueError):
+                top.verify_regular_close(table.iloc[:1], "NASDAQ", day)
+        with patch.object(top, "fetch_snapshot_close_prices", return_value={"AAPL": 352.27}):
+            with self.assertRaises(ValueError):
+                top.verify_regular_close(table, "NASDAQ", day)
 
     def test_both_formats_preserve_company_and_share_class(self):
         for combined in (True, False):
