@@ -14,16 +14,31 @@ on:
       - "requirements.txt"
       - ".github/workflows/update-index.yml"
   schedule:
+    # GitHub scheduled jobs can start hours late. Stagger early triggers so
+    # delayed runs can still land in the safe after-close capture window.
+    # On-time early runs use the existing backup freshness check.
+    - cron: "13 9 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "23 12 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "43 14 * * 1-5"
+      timezone: "America/New_York"
     - cron: "37 16 * * 1-5"
       timezone: "America/New_York"
     - cron: "17 18 * * 1-5"
       timezone: "America/New_York"
     - cron: "7 20 * * 1-5"
       timezone: "America/New_York"
+    - cron: "43 22 * * 1-5"
+      timezone: "America/New_York"
+    # Overnight retry for the preceding Mon-Fri session before 04:00 ET.
+    - cron: "13 1 * * 2-6"
+      timezone: "America/New_York"
 
 concurrency:
   group: index-update-and-pages
-  cancel-in-progress: true
+  # Do not interrupt a running refresh/deploy when another retry arrives.
+  cancel-in-progress: false
 
 permissions:
   contents: write
