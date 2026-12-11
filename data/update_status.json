@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-11T11:06:59.094661+00:00",
-  "expected_market_date": "2026-12-10",
-  "next_update_due_at": "2026-12-12T00:00:00+00:00",
+  "generated_at": "2026-12-11T23:23:47.110015+00:00",
+  "expected_market_date": "2026-12-11",
+  "next_update_due_at": "2026-12-15T00:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-10",
+      "data_date": "2026-12-11",
       "freshness": "current"
     },
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-10",
+      "data_date": "2026-12-11",
       "freshness": "current"
     },
     "risk": {
@@ -49,8 +49,8 @@
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
-          "data_date": "2026-12-10",
-          "age_days": 1,
+          "data_date": "2026-12-11",
+          "age_days": 0,
           "max_age_days": 7,
           "stale": false
         },
@@ -63,8 +63,8 @@
         },
         {
           "indicator": "HY OAS 3M Change",
-          "data_date": "2026-12-08",
-          "age_days": 3,
+          "data_date": "2026-12-09",
+          "age_days": 2,
           "max_age_days": 7,
           "stale": false
         },
@@ -85,8 +85,8 @@
       "indicators": [
         {
           "indicator": "S&P 500",
-          "data_date": "2026-12-04",
-          "age_days": 7,
+          "data_date": "2026-12-11",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         },
@@ -103,7 +103,7 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-10",
+      "data_date": "2026-12-11",
       "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
