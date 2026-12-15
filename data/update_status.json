@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T11:24:01.414172+00:00",
+  "generated_at": "2026-12-15T15:40:00.376231+00:00",
   "expected_market_date": "2026-12-14",
   "next_update_due_at": "2026-12-16T00:00:00+00:00",
   "modules": {
@@ -12,7 +12,7 @@
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-14",
+      "data_date": "2026-12-15",
       "freshness": "current"
     },
     "risk": {
@@ -63,8 +63,8 @@
         },
         {
           "indicator": "HY OAS 3M Change",
-          "data_date": "2026-12-10",
-          "age_days": 5,
+          "data_date": "2026-12-11",
+          "age_days": 4,
           "max_age_days": 7,
           "stale": false
         },
