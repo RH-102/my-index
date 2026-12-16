@@ -7,26 +7,26 @@ S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 WARNING: S&P 500 exact historical source is out of date (2026-08-05, 133 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
-Saved local cache risk_source_dfii10.csv: 5992 observations through 2026-12-15
-Local DFII10 history: 5992 observations, 2003-01-02 to 2026-12-15
+Saved local cache risk_source_dfii10.csv: 5993 observations through 2026-12-16
+Local DFII10 history: 5993 observations, 2003-01-02 to 2026-12-16
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit-to-GDP gap: 275 observations through 2026-06-30
 Saved local cache risk_source_credit_gap.csv: 275 observations through 2026-06-30
 SUCCESS
 Risk dashboard rows: 9
-Risk history rows: 6032
+Risk history rows: 6033
 Tech risk: 🟡注意
 Overall valuation risk: 🔴极高风险
 
 --- add_hy_oas.py (exit 0) ---
 HY OAS loaded from JSON mirror: 784 observations
-Saved risk_source_hy_oas.csv: 970 observations through 2026-12-11
+Saved risk_source_hy_oas.csv: 971 observations through 2026-12-14
 SUCCESS
-HY OAS current: 3.80%
-HY OAS 3M ago: 2.65%
-HY OAS 3M change: +115bp
-HY OAS percentile: 98.0%
+HY OAS current: 3.85%
+HY OAS 3M ago: 2.71%
+HY OAS 3M change: +114bp
+HY OAS percentile: 97.9%
 HY OAS rating: 🟠高风险
 
 --- add_ci_sloos.py (exit 0) ---
