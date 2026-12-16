@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T23:51:46.409875+00:00",
+  "generated_at": "2026-12-16T09:36:41.610440+00:00",
   "expected_market_date": "2026-12-15",
   "next_update_due_at": "2026-12-17T00:00:00+00:00",
   "modules": {
@@ -22,56 +22,56 @@
         {
           "indicator": "Nasdaq-100 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 132,
+          "age_days": 133,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "Nasdaq Cushion",
           "data_date": "2026-08-05",
-          "age_days": 132,
+          "age_days": 133,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 132,
+          "age_days": 133,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Cushion",
           "data_date": "2026-08-05",
-          "age_days": 132,
+          "age_days": 133,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
           "data_date": "2026-12-15",
-          "age_days": 0,
+          "age_days": 1,
           "max_age_days": 7,
           "stale": false
         },
         {
           "indicator": "Credit-to-GDP Gap",
           "data_date": "2026-06-30",
-          "age_days": 168,
+          "age_days": 169,
           "max_age_days": 210,
           "stale": false
         },
         {
           "indicator": "HY OAS 3M Change",
           "data_date": "2026-12-11",
-          "age_days": 4,
+          "age_days": 5,
           "max_age_days": 7,
           "stale": false
         },
         {
           "indicator": "C&I SLOOS",
           "data_date": "2026-10-01",
-          "age_days": 75,
+          "age_days": 76,
           "max_age_days": 150,
           "stale": false
         }
@@ -86,14 +86,14 @@
         {
           "indicator": "S&P 500",
           "data_date": "2026-12-11",
-          "age_days": 4,
+          "age_days": 5,
           "max_age_days": 14,
           "stale": false
         },
         {
           "indicator": "Nasdaq-100",
           "data_date": "2026-12-15",
-          "age_days": 0,
+          "age_days": 1,
           "max_age_days": 14,
           "stale": false
         }
