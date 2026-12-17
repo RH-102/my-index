@@ -1,15 +1,9 @@
 --- update_top100.py (exit 0) ---
 Downloading NASDAQ market-cap list...
-StockAnalysis: 100 rows, combined company/symbol
-StockAnalysis: 500 rows, combined company/symbol
-NASDAQ: StockAnalysis 表格读取失败 (https://stockanalysis.com/list/nasdaq-stocks/?page=2)，分页排名不连续，应从第 101 名开始，实际从第 501 名开始. Restarting with an explicit first page.
-StockAnalysis: 500 rows, combined company/symbol
+StockAnalysis: 500 rows, separate company/symbol
 NASDAQ: 500 valid symbols
 Downloading NYSE market-cap list...
-StockAnalysis: 100 rows, combined company/symbol
-StockAnalysis: 500 rows, combined company/symbol
-NYSE: StockAnalysis 表格读取失败 (https://stockanalysis.com/list/nyse-stocks/?page=2)，分页排名不连续，应从第 101 名开始，实际从第 501 名开始. Restarting with an explicit first page.
-StockAnalysis: 500 rows, combined company/symbol
+StockAnalysis: 500 rows, separate company/symbol
 NYSE: 500 valid symbols
 StockAnalysis: 500 rows, separate company/symbol
 StockAnalysis: 500 rows, separate company/symbol
