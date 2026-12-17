@@ -4,15 +4,14 @@ Official rebalance validation passed.
 
 --- update_prices.py (exit 0) ---
 Downloading history for 57 securities from 2026-08-12...
-Expected completed market date: 2026-12-16
-Using 57 cached historical price point(s) where the current Yahoo/yfinance download has gaps.
+Expected completed market date: 2026-12-17
 
 SUCCESS
 Backfill start: 2026-08-12
-Latest market date: 2026-12-16
-Trading days saved: 89
+Latest market date: 2026-12-17
+Trading days saved: 90
 Active rebalance: 2026-09-22
 Divisor: 19.847618702436
-Index level: 87.981624
-Daily return: 1.4809%
+Index level: 91.672692
+Daily return: 4.1953%
 Holdings: 57
