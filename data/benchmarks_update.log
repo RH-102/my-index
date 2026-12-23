@@ -1,6 +1,7 @@
 --- update_benchmarks.py (exit 0) ---
+Preserved 2 cached benchmark close(s) missing from the current Yahoo/yfinance download.
 SUCCESS
 Benchmark base date: 2026-08-12 = 100
-Latest benchmark date: 2026-12-22
-Nasdaq-100 return: -7.45%
-S&P 500 return: -5.56%
+Latest benchmark date: 2026-12-23
+Nasdaq-100 return: -6.31%
+S&P 500 return: -4.78%

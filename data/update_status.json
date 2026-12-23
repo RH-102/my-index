@@ -1,55 +1,58 @@
 {
-  "generated_at": "2026-12-23T01:42:22.529362+00:00",
-  "expected_market_date": "2026-12-22",
-  "next_update_due_at": "2026-12-24T00:00:00+00:00",
+  "generated_at": "2026-12-23T21:59:02.446869+00:00",
+  "expected_market_date": "2026-12-23",
+  "next_update_due_at": "2026-12-24T21:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-22",
+      "data_date": "2026-12-23",
       "freshness": "current"
     },
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-22",
+      "data_date": "2026-12-23",
       "freshness": "current"
     },
     "risk": {
-      "state": "success",
-      "message": "更新完成",
+      "state": "cached",
+      "message": "来源刷新未完成，部分数据使用缓存",
+      "details": [
+        "BIS credit-to-GDP gap remote refresh failed (BIS credit gap failed after retries: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full); using local cache through 2026-06-30."
+      ],
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 139,
+          "age_days": 140,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "Nasdaq Cushion",
           "data_date": "2026-08-05",
-          "age_days": 139,
+          "age_days": 140,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 139,
+          "age_days": 140,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Cushion",
           "data_date": "2026-08-05",
-          "age_days": 139,
+          "age_days": 140,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
-          "data_date": "2026-12-22",
+          "data_date": "2026-12-23",
           "age_days": 0,
           "max_age_days": 7,
           "stale": false
@@ -57,21 +60,21 @@
         {
           "indicator": "Credit-to-GDP Gap",
           "data_date": "2026-06-30",
-          "age_days": 175,
+          "age_days": 176,
           "max_age_days": 210,
           "stale": false
         },
         {
           "indicator": "HY OAS 3M Change",
-          "data_date": "2026-12-18",
-          "age_days": 4,
+          "data_date": "2026-12-21",
+          "age_days": 2,
           "max_age_days": 7,
           "stale": false
         },
         {
           "indicator": "C&I SLOOS",
           "data_date": "2026-10-01",
-          "age_days": 82,
+          "age_days": 83,
           "max_age_days": 150,
           "stale": false
         }
@@ -86,13 +89,13 @@
         {
           "indicator": "S&P 500",
           "data_date": "2026-12-18",
-          "age_days": 4,
+          "age_days": 5,
           "max_age_days": 14,
           "stale": false
         },
         {
           "indicator": "Nasdaq-100",
-          "data_date": "2026-12-21",
+          "data_date": "2026-12-22",
           "age_days": 1,
           "max_age_days": 14,
           "stale": false
@@ -103,7 +106,7 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-22",
+      "data_date": "2026-12-23",
       "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
