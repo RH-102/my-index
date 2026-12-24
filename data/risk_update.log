@@ -7,8 +7,8 @@ S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 WARNING: S&P 500 exact historical source is out of date (2026-08-05, 141 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
-Saved local cache risk_source_dfii10.csv: 5998 observations through 2026-12-23
-Local DFII10 history: 5998 observations, 2003-01-02 to 2026-12-23
+Saved local cache risk_source_dfii10.csv: 5999 observations through 2026-12-24
+Local DFII10 history: 5999 observations, 2003-01-02 to 2026-12-24
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit gap attempt 1 failed: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full
@@ -16,7 +16,7 @@ BIS credit gap attempt 2 failed: 503 Server Error: Service Unavailable for url: 
 BIS credit-to-GDP gap remote refresh failed (BIS credit gap failed after retries: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full); using local cache through 2026-06-30.
 SUCCESS
 Risk dashboard rows: 9
-Risk history rows: 6038
+Risk history rows: 6039
 Tech risk: 🟡注意
 Overall valuation risk: 🔴极高风险
 

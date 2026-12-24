@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-24T13:46:59.924798+00:00",
-  "expected_market_date": "2026-12-23",
-  "next_update_due_at": "2026-12-24T21:00:00+00:00",
+  "generated_at": "2026-12-24T19:57:08.480068+00:00",
+  "expected_market_date": "2026-12-24",
+  "next_update_due_at": "2026-12-29T00:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-23",
+      "data_date": "2026-12-24",
       "freshness": "current"
     },
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-23",
+      "data_date": "2026-12-24",
       "freshness": "current"
     },
     "risk": {
@@ -52,8 +52,8 @@
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
-          "data_date": "2026-12-23",
-          "age_days": 1,
+          "data_date": "2026-12-24",
+          "age_days": 0,
           "max_age_days": 7,
           "stale": false
         },
@@ -106,7 +106,7 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-23",
+      "data_date": "2026-12-24",
       "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
