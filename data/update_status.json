@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T23:52:37.985876+00:00",
+  "generated_at": "2026-12-24T01:48:42.620438+00:00",
   "expected_market_date": "2026-12-23",
   "next_update_due_at": "2026-12-24T21:00:00+00:00",
   "modules": {
@@ -95,8 +95,8 @@
         },
         {
           "indicator": "Nasdaq-100",
-          "data_date": "2026-12-22",
-          "age_days": 1,
+          "data_date": "2026-12-23",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         }
