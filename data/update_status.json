@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T23:48:18.436319+00:00",
+  "generated_at": "2026-12-25T01:42:46.875206+00:00",
   "expected_market_date": "2026-12-24",
   "next_update_due_at": "2026-12-29T00:00:00+00:00",
   "modules": {
@@ -16,11 +16,8 @@
       "freshness": "current"
     },
     "risk": {
-      "state": "cached",
-      "message": "来源刷新未完成，部分数据使用缓存",
-      "details": [
-        "BIS credit-to-GDP gap remote refresh failed (BIS credit gap failed after retries: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full); using local cache through 2026-06-30."
-      ],
+      "state": "success",
+      "message": "更新完成",
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",

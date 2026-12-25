@@ -13,7 +13,9 @@ Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit gap attempt 1 failed: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full
 BIS credit gap attempt 2 failed: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full
-BIS credit-to-GDP gap remote refresh failed (BIS credit gap failed after retries: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full); using local cache through 2026-06-30.
+BIS credit gap API unavailable. Trying the official BIS bulk download.
+BIS bulk Q.US.P.A.C: 275 observations through 2026-06-30
+Saved local cache risk_source_credit_gap.csv: 275 observations through 2026-06-30
 SUCCESS
 Risk dashboard rows: 9
 Risk history rows: 6039
