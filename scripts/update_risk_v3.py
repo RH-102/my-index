@@ -68,8 +68,10 @@ def _clean_frame(frame: pd.DataFrame) -> pd.DataFrame:
     out = frame[["Date", "Value"]].copy()
     out["Date"] = pd.to_datetime(out["Date"], errors="coerce")
     out["Value"] = pd.to_numeric(out["Value"], errors="coerce")
-    out = out.dropna().sort_values("Date")
-    out = out.drop_duplicates("Date", keep="last").reset_index(drop=True)
+    # Fresh rows follow cached rows. Resolve revisions before sorting, since
+    # the default sort can reorder observations with identical dates.
+    out = out.dropna().drop_duplicates("Date", keep="last")
+    out = out.sort_values("Date").reset_index(drop=True)
     return out
 
 

@@ -115,7 +115,7 @@ class PriceDownloadTests(unittest.TestCase):
                 "2026-08-12,NVDA,Nvidia,1\n2026-08-12,AAPL,Apple,1\n"
                 "2026-09-22,NVDA,Nvidia,1\n2026-09-22,MSFT,Microsoft,1\n")
             names = ["holdings.csv", "latest.csv", "index_history.csv",
-                     "holdings_history.csv", "divisor_history.csv"]
+                     "holdings_history.csv", "rebalance_exit_prices.csv", "divisor_history.csv"]
             for name in names:
                 (data / name).write_text("PreviousCompleteData\n1\n")
             before = {name: (data / name).read_bytes() for name in names}
@@ -129,6 +129,13 @@ class PriceDownloadTests(unittest.TestCase):
                     self.assertEqual(before, {name: (data / name).read_bytes() for name in names})
                     return
                 runpy.run_path(str(root / "scripts/update_prices.py"))
+                exits = pd.read_csv(data / "rebalance_exit_prices.csv")
+                self.assertEqual(exits.to_dict("records"), [
+                    {"Date": "2026-09-22", "Symbol": "AAPL", "Price": 220.}])
+                # A second refresh must reproduce that return even if the
+                # provider no longer supplies the removed ticker's exit bar.
+                raw.loc[pd.Timestamp("2026-09-22"), ("AAPL", "Close")] = float("nan")
+                runpy.run_path(str(root / "scripts/update_prices.py"))
             history = pd.read_csv(data / "index_history.csv")
             self.assertEqual(history["Date"].tolist(), dates)
             # 330 / 3 = 110 before rebalance; new divisor = 550 / 110 = 5.
@@ -136,6 +143,7 @@ class PriceDownloadTests(unittest.TestCase):
             self.assertAlmostEqual(history.iloc[-1]["IndexLevel"], 125.)
             self.assertAlmostEqual(history.iloc[-1]["DailyReturn"], 125 / 120 - 1)
             latest = pd.read_csv(data / "latest.csv")
+            self.assertEqual(set(latest["Symbol"]), {"NVDA", "MSFT"})
             self.assertEqual(set(latest["PriceDate"]), {"2026-09-28"})
             self.assertAlmostEqual(latest["Weight"].sum(), 1.)
             loader.assert_called_once_with("NVDA", ["2026-09-28"], 1)

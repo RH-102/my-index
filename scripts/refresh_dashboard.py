@@ -29,7 +29,7 @@ GROUPS = {
     "index": {
         "commands": ["validate_official_rebalances.py", "update_prices.py"],
         "outputs": ["holdings.csv", "latest.csv", "index_history.csv",
-                    "holdings_history.csv", "divisor_history.csv"],
+                    "holdings_history.csv", "rebalance_exit_prices.csv", "divisor_history.csv"],
     },
     "benchmarks": {
         "commands": ["update_benchmarks.py"],

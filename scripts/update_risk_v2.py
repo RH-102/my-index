@@ -7,7 +7,8 @@ the Board's Data Download Program instead.
 """
 
 import csv
-from io import StringIO
+from io import BytesIO, StringIO
+import math
 import re
 import time
 
@@ -22,6 +23,7 @@ MAX_ATTEMPTS = 2
 REQUEST_TIMEOUT = (10, 30)
 FRED_TIMEOUT = (5, 12)
 RETRY_SLEEP_SECONDS = 2
+BIS_GAP_BULK_URL = "https://data.bis.org/static/bulk/WS_CREDIT_GAP_csv_col.zip"
 
 # Official Federal Reserve Board fallbacks for the two FRED series used here.
 # These are the underlying Board data that FRED republishes.
@@ -330,6 +332,32 @@ def fetch_fred(series_id: str) -> pd.DataFrame:
     raise RuntimeError(f"No fallback configured for FRED series {series_id}")
 
 
+def fetch_bis_credit_gap_bulk() -> pd.DataFrame:
+    """Read the same US gap series from the BIS Data Portal's wide CSV."""
+    response = requests.get(BIS_GAP_BULK_URL, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+    response.raise_for_status()
+    table = pd.read_csv(BytesIO(response.content), compression="zip", dtype=str,
+                        keep_default_na=False)
+    # The bulk file also contains the ratio (A), trend (B) and other countries.
+    matches = table.loc[table["Series"].eq("Q:US:P:A:C")]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one BIS Q.US.P.A.C series, found {len(matches)}")
+    observations = []
+    for column, raw in matches.iloc[0].items():
+        if not re.fullmatch(r"\d{4}-Q[1-4]", column) or not raw.strip():
+            continue
+        value = float(raw)
+        if not math.isfinite(value):
+            raise ValueError(f"Invalid BIS credit gap for {column}")
+        observations.append((pd.Period(column, freq="Q").end_time.normalize(), value))
+    if not observations:
+        raise ValueError("No quarterly BIS gap observations in bulk download")
+    frame = pd.DataFrame(sorted(observations), columns=["Date", "Value"])
+    print(f"BIS bulk Q.US.P.A.C: {len(frame)} observations through "
+          f"{frame.iloc[-1]['Date'].date()}")
+    return frame
+
+
 def fetch_bis_credit_gap() -> pd.DataFrame:
     last_error = None
 
@@ -387,7 +415,11 @@ def fetch_bis_credit_gap() -> pd.DataFrame:
             if attempt + 1 < MAX_ATTEMPTS:
                 time.sleep(RETRY_SLEEP_SECONDS)
 
-    raise RuntimeError(f"BIS credit gap failed after retries: {last_error}")
+    print("BIS credit gap API unavailable. Trying the official BIS bulk download.")
+    try:
+        return fetch_bis_credit_gap_bulk()
+    except Exception as exc:
+        raise RuntimeError(f"BIS credit gap API failed ({last_error}), bulk failed ({exc})") from exc
 
 
 base.fetch_forward_pe = fetch_forward_pe

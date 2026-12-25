@@ -29,6 +29,7 @@ HOLDINGS_FILE = DATA_DIR / "holdings.csv"
 LATEST_FILE = DATA_DIR / "latest.csv"
 INDEX_HISTORY_FILE = DATA_DIR / "index_history.csv"
 HOLDINGS_HISTORY_FILE = DATA_DIR / "holdings_history.csv"
+EXIT_PRICES_FILE = DATA_DIR / "rebalance_exit_prices.csv"
 DIVISOR_HISTORY_FILE = DATA_DIR / "divisor_history.csv"
 
 
@@ -161,8 +162,11 @@ except Exception as exc:
 cached_price_history = {symbol: {} for symbol in symbols}
 existing_market_dates = []
 
-if HOLDINGS_HISTORY_FILE.exists():
-    cached_history = pd.read_csv(HOLDINGS_HISTORY_FILE)
+# A rebalance day's displayed holdings omit outgoing symbols, but their
+# final closes are still needed to reproduce the old basket's last return.
+cache_files = [p for p in (HOLDINGS_HISTORY_FILE, EXIT_PRICES_FILE) if p.exists()]
+if cache_files:
+    cached_history = pd.concat([pd.read_csv(p) for p in cache_files], ignore_index=True)
 
     cache_columns = {"Date", "Symbol", "Price"}
     if cache_columns.issubset(cached_history.columns):
@@ -308,6 +312,7 @@ divisor_history_rows = [
 ]
 
 holdings_history_rows = []
+exit_prices = []
 index_history_rows = []
 
 previous_level = None
@@ -333,6 +338,8 @@ for market_date in calendar_dates:
         and market_date != current_effective_date
     ):
         new_snapshot = snapshots[market_date]
+        for symbol in sorted(set(current_snapshot["Symbol"]) - set(new_snapshot["Symbol"])):
+            exit_prices.append((market_date, symbol, price_history[symbol][market_date]))
         new_basket_value = aggregate_value(
             new_snapshot,
             market_date,
@@ -407,6 +414,10 @@ holdings_history = pd.DataFrame(holdings_history_rows).sort_values(
     ascending=[True, False],
 )
 holdings_history.to_csv(HOLDINGS_HISTORY_FILE, index=False)
+
+pd.DataFrame(exit_prices, columns=["Date", "Symbol", "Price"]).to_csv(
+    EXIT_PRICES_FILE, index=False
+)
 
 index_history = pd.DataFrame(index_history_rows).sort_values("Date")
 index_history.to_csv(INDEX_HISTORY_FILE, index=False)
