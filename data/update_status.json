@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-26T01:40:16.811749+00:00",
-  "expected_market_date": "2026-12-24",
-  "next_update_due_at": "2026-12-29T00:00:00+00:00",
+  "generated_at": "2026-12-28T23:46:50.435148+00:00",
+  "expected_market_date": "2026-12-28",
+  "next_update_due_at": "2026-12-30T00:00:00+00:00",
   "modules": {
     "index": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-24",
+      "data_date": "2026-12-28",
       "freshness": "current"
     },
     "benchmarks": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-24",
+      "data_date": "2026-12-28",
       "freshness": "current"
     },
     "risk": {
@@ -22,56 +22,56 @@
         {
           "indicator": "Nasdaq-100 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 142,
+          "age_days": 145,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "Nasdaq Cushion",
           "data_date": "2026-08-05",
-          "age_days": 142,
+          "age_days": 145,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Forward P/E",
           "data_date": "2026-08-05",
-          "age_days": 142,
+          "age_days": 145,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "S&P 500 Cushion",
           "data_date": "2026-08-05",
-          "age_days": 142,
+          "age_days": 145,
           "max_age_days": 14,
           "stale": true
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
-          "data_date": "2026-12-24",
-          "age_days": 1,
+          "data_date": "2026-12-28",
+          "age_days": 0,
           "max_age_days": 7,
           "stale": false
         },
         {
           "indicator": "Credit-to-GDP Gap",
           "data_date": "2026-06-30",
-          "age_days": 178,
+          "age_days": 181,
           "max_age_days": 210,
           "stale": false
         },
         {
           "indicator": "HY OAS 3M Change",
           "data_date": "2026-12-23",
-          "age_days": 2,
+          "age_days": 5,
           "max_age_days": 7,
           "stale": false
         },
         {
           "indicator": "C&I SLOOS",
           "data_date": "2026-10-01",
-          "age_days": 85,
+          "age_days": 88,
           "max_age_days": 150,
           "stale": false
         }
@@ -80,20 +80,23 @@
       "freshness": "stale"
     },
     "valuation": {
-      "state": "success",
-      "message": "更新完成",
+      "state": "cached",
+      "message": "来源刷新未完成，部分数据使用缓存",
+      "details": [
+        "hom-ndx-etf-fy1fy2: Nasdaq estimate methodology changed or is missing; using local cache through 2026-12-24"
+      ],
       "indicators": [
         {
           "indicator": "S&P 500",
           "data_date": "2026-12-18",
-          "age_days": 7,
+          "age_days": 10,
           "max_age_days": 14,
           "stale": false
         },
         {
           "indicator": "Nasdaq-100",
           "data_date": "2026-12-24",
-          "age_days": 1,
+          "age_days": 4,
           "max_age_days": 14,
           "stale": false
         }
@@ -103,7 +106,7 @@
     "top125": {
       "state": "success",
       "message": "更新完成",
-      "data_date": "2026-12-24",
+      "data_date": "2026-12-28",
       "freshness": "current",
       "pending_official_dates": [
         "2026-12-02"
