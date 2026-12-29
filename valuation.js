@@ -5,10 +5,14 @@
   }
 
   function render(rows, now = new Date()) {
-    const expected = ["factset-sp500-ntm", "hom-ndx-etf-fy1fy2"];
+    const expected = [
+      ["S&P 500", ["factset-sp500-ntm", "hom-sp500-etf-fy1fy2"]],
+      ["Nasdaq-100", ["hom-ndx-etf-fy1fy2"]]
+    ];
+    if (rows.length !== expected.length) throw new Error("Unexpected valuation source count");
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
-    return expected.map(id => {
-      const matches = rows.filter(row => row.SourceId === id);
+    return expected.map(([index, ids]) => {
+      const matches = rows.filter(row => row.Index === index && ids.includes(row.SourceId));
       if (matches.length !== 1) throw new Error("Missing or duplicate valuation source");
       const row = matches[0];
       const value = Number(row.ForwardPE);
@@ -25,7 +29,7 @@
       return `<div class="risk-summary-card">
         <div class="risk-summary-title">${escape(row.Index)} Forward P/E</div>
         <div class="risk-summary-value">${formatted}×</div>
-        <span class="risk-small">${escape(row.Kind)}</span>
+        <span class="risk-small">${escape(row.Kind)}${row.SourceId === "hom-sp500-etf-fy1fy2" ? " · 周报缺期时使用" : ""}</span>
         <span class="risk-small">${escape(row.DateType)}：${escape(date)}</span>
         ${warning}
         <a class="risk-small" href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(row.Source)} ↗</a>

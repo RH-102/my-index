@@ -35,16 +35,18 @@ GROUPS = {
         "commands": ["update_benchmarks.py"],
         "outputs": ["benchmark_history.csv"],
     },
-    "risk": {
-        "commands": ["update_risk_v3.py", "add_hy_oas.py", "add_ci_sloos.py",
-                     "run_allocation_card.py", "snapshot_risk_dashboard.py"],
-        "outputs": ["risk_dashboard.csv", "risk_history.csv",
-                    "sp500_allocation_history.csv", "sp500_allocation_state.csv",
-                    "risk_dashboard_history.csv"],
-    },
+    # Refresh the independent references before the risk cards consume them.
     "valuation": {
         "commands": ["update_valuation.py"],
         "outputs": ["valuation_latest.csv", "valuation_reference_history.csv"],
+    },
+    "risk": {
+        "commands": ["update_risk_v3.py", "add_hy_oas.py", "add_ci_sloos.py",
+                     "run_allocation_card.py", "reference_risk.py", "snapshot_risk_dashboard.py"],
+        "outputs": ["risk_dashboard.csv", "risk_history.csv", "risk_reference_history.csv",
+                    "sp500_allocation_history.csv", "sp500_allocation_state.csv",
+                    "sp500_factset_allocation_history.csv", "sp500_factset_allocation_state.csv",
+                    "risk_dashboard_history.csv"],
     },
     "top125": {
         "commands": ["update_top100.py", "sanitize_top100.py"],
@@ -131,8 +133,9 @@ def validate_module(name: str) -> None:
                 raise ValueError(f"Invalid daily Top 125 list: {list_type}")
     elif name == "valuation":
         rows = read_csv("valuation_latest.csv")
-        expected = {"factset-sp500-ntm", "hom-ndx-etf-fy1fy2"}
-        if len(rows) != 2 or {row["SourceId"] for row in rows} != expected:
+        sources = {row["Index"]: row["SourceId"] for row in rows}
+        if (len(rows) != 2 or sources.get("Nasdaq-100") != "hom-ndx-etf-fy1fy2"
+                or sources.get("S&P 500") not in {"factset-sp500-ntm", "hom-sp500-etf-fy1fy2"}):
             raise ValueError("Missing or duplicate current valuation references")
         for row in rows:
             value = float(row["ForwardPE"])
@@ -239,6 +242,9 @@ def describe_module(name: str, result: dict, now: datetime, clock: dict) -> dict
             if not indicators:
                 raise ValueError("No dated risk indicators")
             result["indicators"] = indicators
+            result["reference_ratings"] = [row["Indicator"] for row in read_csv("risk_dashboard.csv")
+                                           if row.get("RowType") == "Summary"
+                                           and row.get("Source", "").startswith("参考估算")]
             allocation = [row for row in read_csv("risk_dashboard.csv")
                           if row["Indicator"] == "S&P 500建议持仓"]
             result["allocation_suspended"] = bool(allocation and allocation[0].get("CurrentValue") == "暂不可用")

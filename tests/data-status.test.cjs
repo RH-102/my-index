@@ -46,4 +46,11 @@ test('stale or future risk input cannot be displayed as a current rating', () =>
   assert.equal(stale({...row, DataDate:'2026-12-08'}, now), false);
   assert.equal(stale({...row, DataDate:'2026-12-10'}, now), true);
   assert.equal(stale({Indicator:'S&P 500建议持仓',Rating:'暂不可用'}, now), true);
+  const estimate = {Indicator:'科技/AI估值风险', RowType:'Summary', Source:'参考估算 · ETF',
+    DataDate:'PE 2026-12-09 · DFII10 2026-12-08'};
+  const note = ctx.window.DataStatus.riskDateNote(estimate, now);
+  assert.match(note, /参考估算 · ETF/);
+  assert.match(note, /PE 2026-12-09 · DFII10 2026-12-08/);
+  assert.equal(stale({...estimate, DataDate:'PE 2026-12-10 · DFII10 2026-12-08'}, now), true);
+  assert.equal(stale({...estimate, DataDate:'PE 2026-12-09 · DFII10 2026-08-05'}, now), true);
 });

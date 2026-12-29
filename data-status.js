@@ -1,5 +1,5 @@
 (function () {
-  const names = { index: "指数", benchmarks: "基准", valuation: "最新估值参考", risk: "历史风险指标", top125: "Top 125 排行榜" };
+  const names = { index: "指数", benchmarks: "基准", valuation: "最新估值参考", risk: "风险指标", top125: "Top 125 排行榜" };
   const maxAgeDays = {
     "Nasdaq-100 Forward P/E": 14, "S&P 500 Forward P/E": 14,
     "Nasdaq Cushion": 14, "S&P 500 Cushion": 14,
@@ -17,26 +17,33 @@
     if (row.Rating === "暂不可用") return true;
     const limit = maxAgeDays[row.Indicator];
     if (limit === undefined) return false;
-    const date = (String(row.DataDate || "").match(/\d{4}-\d{2}-\d{2}/g) || []).sort()[0];
-    if (!date) return true;
+    const dates = String(row.DataDate || "").match(/\d{4}-\d{2}-\d{2}/g) || [];
+    if (!dates.length) return true;
     const parts = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
     const part = name => parts.find(p => p.type === name).value;
     const today = Date.UTC(+part("year"), +part("month") - 1, +part("day"));
-    const age = (today - Date.parse(date + "T00:00:00Z")) / 86400000;
-    return !Number.isFinite(age) || age < 0 || age > limit;
+    return dates.some(date => {
+      const stamp = Date.parse(date + "T00:00:00Z");
+      const age = (today - stamp) / 86400000;
+      return !Number.isFinite(age) || new Date(stamp).toISOString().slice(0, 10) !== date ||
+        age < 0 || age > limit;
+    });
   }
 
-  function riskDateNote(row) {
+  function riskDateNote(row, now = new Date()) {
     const limit = maxAgeDays[row.Indicator];
     if (limit === undefined) return "";
     const dates = String(row.DataDate || "").match(/\d{4}-\d{2}-\d{2}/g) || [];
     const date = dates.sort()[0];
-    if (riskIsStale(row)) {
+    if (riskIsStale(row, now)) {
       return '<span class="data-warning">' + (date ? '历史数据截至 ' + escape(date) + '；不作为当前评级' : '关键输入缺失或超期；当前评级不可用') + '</span>';
     }
+    const source = String(row.Source || "");
+    const reference = source.startsWith("参考估算")
+      ? `<span class="risk-small risk-source">${escape(source)}</span>` : "";
     const summaryDate = row.RowType === "Summary"
-      ? `<span class="risk-small">评级依据截至 ${escape(date)}</span>` : "";
-    return summaryDate;
+      ? `<span class="risk-small">${escape(row.DataDate)}</span>` : "";
+    return reference + summaryDate;
   }
 
   function render(report, now = new Date()) {
@@ -71,10 +78,11 @@
       }
       if (module.freshness === "stale") {
         style ||= "warning";
-        if (title === "更新正常") title = sourceDated ? "部分来源数据较旧" : "数据尚未跟上交易日";
-        detail += sourceDated
-          ? `；${(module.indicators || []).filter(item => item.stale).length} 项超过提醒阈值`
-          : `；应更新至 ${report.expected_market_date}`;
+        const count = (module.indicators || []).filter(item => item.stale).length;
+        if (title === "更新正常") title = !sourceDated ? "数据尚未跟上交易日" :
+          count ? "部分来源数据较旧" : "仓位建议暂停";
+        if (!sourceDated) detail += `；应更新至 ${report.expected_market_date}`;
+        else if (count) detail += `；${count} 项超过提醒阈值`;
       }
       if (module.state === "failed" || module.state === "cached" || module.freshness === "unknown") {
         if (module.error) extra += `<span class="status-detail">${escape(module.error)}</span>`;
@@ -88,8 +96,11 @@
             "</details>";
         }
       }
+      if (key === "risk" && module.reference_ratings?.length) {
+        extra += '<span class="status-detail">部分指标使用参考估算，来源及日期见下方</span>';
+      }
       if (key === "risk" && module.allocation_suspended) {
-        extra += '<span class="data-warning">关键模型输入超期或缺失，仓位建议已暂停</span>';
+        extra += '<span class="data-warning">仓位模型仍在等待有效输入</span>';
       }
       if (key === "top125" && (module.pending_official_dates || []).length) {
         extra += `<span class="data-warning">历史快照 ${escape(module.pending_official_dates.join("、"))} 待官方股数核验</span>`;

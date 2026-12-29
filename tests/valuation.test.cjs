@@ -21,3 +21,10 @@ test("missing values cannot render as a current valuation", () => {
   bad[0].ForwardPE = "19.2"; bad[0].SourceURL = "javascript:alert(1)";
   assert.throws(() => render(bad));
 });
+test("the S&P backup is labelled as an estimate and cannot impersonate Nasdaq", () => {
+  const data = rows();
+  Object.assign(data[0], {SourceId:"hom-sp500-etf-fy1fy2", Kind:"ETF权重估算", DateType:"观测日期"});
+  assert.match(render(data, new Date("2026-09-28")), /ETF权重估算 · 周报缺期时使用/);
+  data[0].Index = "Nasdaq-100";
+  assert.throws(() => render(data));
+});

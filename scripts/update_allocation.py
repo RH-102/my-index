@@ -264,12 +264,50 @@ def update_history(row: dict) -> None:
     combined.to_csv(HISTORY_FILE, index=False)
 
 
-def main() -> None:
+def factset_inputs(data, now, market_date):
+    """Build an independent EPS history from dated FactSet observations only.
+
+    Earnings Insight uses the prior close. Use the site's completed S&P closes
+    and require a usable report near the 3-month comparison date as well.
+    """
+    from reference_risk import active_reference, series
+    from update_valuation import FACTSET
+
+    today = now.date()
+    source, pe = active_reference(data, "S&P 500", today)
+    if source != FACTSET or (today - pe.Date.iloc[-1].date()).days > ALLOCATION_MAX_AGE["S&P 500 Forward P/E"]:
+        raise ValueError("A current FactSet consensus report is required")
+    old = series(pd.read_csv(data / "risk_source_sp500_price.csv"), today, minimum=50)
+    recent = pd.read_csv(data / "benchmark_history.csv", usecols=["Date", "SP500Close"])
+    recent = series(recent.rename(columns={"SP500Close": "Value"}), today)
+    if (recent.Date.iloc[-1] != pd.Timestamp(market_date)
+            or old.Date.iloc[-1] < recent.Date.iloc[0] or old.Date.iloc[-1] > recent.Date.iloc[-1]
+            or not recent.Value.gt(0).all() or not old.Value.gt(0).all()):
+        raise ValueError("Current and overlapping S&P 500 price history required")
+    prices = pd.concat([old[old.Date < recent.Date.iloc[0]], recent], ignore_index=True)
+    eps = pd.merge_asof(
+        pe.rename(columns={"Value": "ForwardPE"}),
+        prices.rename(columns={"Date": "PriceDate", "Value": "SPX"}),
+        left_on="Date", right_on="PriceDate", direction="backward",
+        allow_exact_matches=False, tolerance=pd.Timedelta(days=5)
+    ).dropna()
+    target = pe.Date.iloc[-1] - pd.DateOffset(months=3)
+    if (len(eps) < 5 or eps.Date.iloc[-1] != pe.Date.iloc[-1]
+            or not eps.Date.between(target - pd.Timedelta(days=10), target).any()):
+        raise ValueError("Missing paired FactSet observations for the 3-month EPS change")
+    eps["ForwardEPS"] = eps.SPX / eps.ForwardPE
+    return prices, eps
+
+
+def main(*, reference=None) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     updated_at = datetime.now(TIMEZONE).isoformat(timespec="seconds")
 
-    spx = refresh_spx_prices()
-    sp_pe = load_series(SP_PE_FILE, 20)
+    if reference is None:
+        spx = refresh_spx_prices()
+        eps_hist = implied_forward_eps(load_series(SP_PE_FILE, 20), spx)
+    else:
+        spx, eps_hist = reference
     real_yield = load_series(REAL_YIELD_FILE, 100)
     hy = load_series(HY_OAS_FILE, 60)
     sloos = load_series(SLOOS_FILE, 20)
@@ -287,7 +325,6 @@ def main() -> None:
     # --------------------------------------------------------
     # Latest consensus Forward EPS; daily estimated Forward P/E
     # --------------------------------------------------------
-    eps_hist = implied_forward_eps(sp_pe, spx)
     if len(eps_hist) < 5:
         raise RuntimeError("Could not derive enough S&P 500 Forward EPS history")
 

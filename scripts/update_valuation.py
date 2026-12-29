@@ -1,8 +1,7 @@
 """Refresh recent P/E references without splicing incompatible histories.
 
-FactSet's dated S&P 500 consensus report and History of Market's Nasdaq-100
-ETF-weighted estimate have independent series IDs. Neither replaces the older
-terminal series used by the historical risk/portfolio model.
+Keep FactSet's dated consensus reports, ETF-weighted estimates and the original
+historical index series separate, including during publication gaps.
 """
 
 import csv
@@ -24,7 +23,12 @@ ET = ZoneInfo("America/New_York")
 FACTSET_ROOT = ("https://advantage.factset.com/hubfs/Website/Resources%20Section/"
                 "Research%20Desk/Earnings%20Insight/")
 NDX_URL = "https://historyofmarket.com/api/ndx/forward-pe.json"
-SOURCE_IDS = ("factset-sp500-ntm", "hom-ndx-etf-fy1fy2")
+SPX_URL = "https://historyofmarket.com/api/sp500/forward-pe.json"
+FACTSET = "factset-sp500-ntm"
+NDX_ETF = "hom-ndx-etf-fy1fy2"
+SPX_ETF = "hom-sp500-etf-fy1fy2"
+SOURCE_IDS = (FACTSET, NDX_ETF)
+MAX_AGE_DAYS = 14
 COLUMNS = ["SourceId", "Index", "Date", "DateType", "ForwardPE", "Kind",
            "Source", "SourceURL", "Method", "FetchedAt"]
 MONTH_DATE = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}"
@@ -78,34 +82,57 @@ def fetch_factset(today, session):
     raise RuntimeError("No valid recent FactSet report: " + "; ".join(errors[-2:]))
 
 
-def parse_ndx(payload, today):
-    if "Nasdaq 100" not in str(payload.get("label", "")):
-        raise ValueError("Unexpected index in Nasdaq P/E response")
-    method = str(payload.get("source", {}).get("forwardOwnMethod", ""))
-    if "FY1/FY2" not in method or "ETF" not in method:
-        raise ValueError("Nasdaq estimate methodology changed or is missing")
+def parse_etf(payload, today, source_id):
+    label, index, url = {
+        NDX_ETF: ("Nasdaq 100", "Nasdaq-100", NDX_URL),
+        SPX_ETF: ("S&P 500", "S&P 500", SPX_URL),
+    }[source_id]
+    if not re.match(re.escape(label) + r"\b", str(payload.get("label", ""))):
+        raise ValueError(f"Unexpected index in {index} P/E response")
+    # The provider renamed both fields in December 2026. Validate the method
+    # and basis as a pair so an unrelated 12-month series cannot slip through.
+    method = " ".join(str(payload.get("source", {}).get("forwardOwnMethod", "")).lower().split())
+    if "fy1/fy2" in method and "etf" in method:
+        basis = "dl-blended-fy1fy2"
+    elif ("consensus net income for the current and the next fiscal year" in method
+          and "blended to twelve months" in method and "weighted by published etf holdings" in method):
+        basis = "blended-forward-12m"
+    else:
+        raise ValueError(f"{index} estimate methodology changed or is missing")
     points = payload.get("forwardOwn", [])
     if not points:
-        raise ValueError("No independent Nasdaq forward estimate series")
+        raise ValueError(f"No independent {index} forward estimate series")
     rows = []
+    seen = set()
     for point in points:
         date = datetime.strptime(point["date"], "%Y-%m-%d").date()
         value = float(point["value"])
-        if point.get("basis") != "dl-blended-fy1fy2":
-            raise ValueError("Unknown Nasdaq estimate basis")
-        if date > today or not math.isfinite(value) or not 1 < value < 100:
-            raise ValueError("Invalid or future-dated Nasdaq estimate")
-        rows.append({"SourceId": SOURCE_IDS[1], "Index": "Nasdaq-100", "Date": date.isoformat(),
+        if point.get("basis") != basis:
+            raise ValueError(f"Unknown {index} estimate basis")
+        if date in seen or date > today or not math.isfinite(value) or not 1 < value < 100:
+            raise ValueError(f"Duplicate, invalid or future-dated {index} estimate")
+        seen.add(date)
+        rows.append({"SourceId": source_id, "Index": index, "Date": date.isoformat(),
                      "DateType": "观测日期", "ForwardPE": value, "Kind": "ETF权重估算",
-                     "Source": "History of Market · 美股编年史", "SourceURL": NDX_URL,
+                     "Source": "History of Market · 美股编年史", "SourceURL": url,
                      "Method": "使用ETF公开权重及FY1/FY2盈利一致预期估算未来12个月P/E；与终端历史序列分开记录。"})
     return rows
+
+
+def parse_ndx(payload, today):
+    return parse_etf(payload, today, NDX_ETF)
 
 
 def fetch_ndx(today, session):
     response = session.get(NDX_URL, timeout=(8, 20))
     response.raise_for_status()
     return parse_ndx(response.json(), today)
+
+
+def fetch_spx_estimates(today, session):
+    response = session.get(SPX_URL, timeout=(8, 20))
+    response.raise_for_status()
+    return parse_etf(response.json(), today, SPX_ETF)
 
 
 def merge_rows(cached, fresh):
@@ -131,24 +158,43 @@ def main():
     if HISTORY_FILE.exists():
         with HISTORY_FILE.open(newline="", encoding="utf-8") as handle:
             cached = list(csv.DictReader(handle))
-    fresh = []
+    history = cached
     with requests.Session() as session:
         session.headers["User-Agent"] = "Mozilla/5.0 (compatible; my-index/1.0)"
-        for source_id, fetcher in zip(SOURCE_IDS, (fetch_factset, fetch_ndx)):
+        def refresh(source_id, fetcher):
+            nonlocal history
             try:
                 rows = fetcher(now.date(), session)
                 for row in rows:
                     row["FetchedAt"] = now.isoformat(timespec="seconds")
-                fresh.extend(rows)
+                history = merge_rows(history, rows)
             except Exception as exc:
-                previous = [row for row in cached if row["SourceId"] == source_id]
-                if not previous:
-                    raise RuntimeError(f"{source_id}: no valid cached reference: {exc}") from exc
-                print(f"{source_id}: {exc}; using local cache through "
-                      f"{max(row['Date'] for row in previous)}", flush=True)
-    history = merge_rows(cached, fresh)
-    latest = [max((row for row in history if row["SourceId"] == source_id),
-                  key=lambda row: row["Date"]) for source_id in SOURCE_IDS]
+                print(f"{source_id}: {exc}", flush=True)
+                return False
+            return True
+
+        def newest(source_id):
+            return max((row for row in history if row["SourceId"] == source_id),
+                       key=lambda row: row["Date"], default=None)
+
+        sp_ok = refresh(FACTSET, fetch_factset)
+        sp = newest(FACTSET)
+        # The weekly report sometimes skips two consecutive holiday weeks.
+        # Select one entire alternate series, never re-date an older report.
+        if not sp or (now.date() - datetime.fromisoformat(sp["Date"]).date()).days > MAX_AGE_DAYS:
+            backup_ok = refresh(SPX_ETF, fetch_spx_estimates)
+            backup = newest(SPX_ETF)
+            if backup and (not sp or backup["Date"] > sp["Date"]):
+                sp, sp_ok = backup, backup_ok
+                print("S&P 500: using a separately dated ETF estimate during a reporting gap.")
+        ndx_ok = refresh(NDX_ETF, fetch_ndx)
+        ndx = newest(NDX_ETF)
+        for name, row, ok in [("S&P 500", sp, sp_ok), ("Nasdaq-100", ndx, ndx_ok)]:
+            if not row:
+                raise RuntimeError(f"{name}: no valid valuation reference")
+            if not ok:
+                print(f"{name}: using local cache through {row['Date']}", flush=True)
+    latest = [sp, ndx]
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     write_rows(HISTORY_FILE, history)
     write_rows(LATEST_FILE, latest)

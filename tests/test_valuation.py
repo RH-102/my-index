@@ -49,6 +49,47 @@ class ValuationTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 valuation.parse_ndx(payload, date(2026, 9, 28))
 
+    def test_new_etf_contract_checks_method_basis_dates_and_index_together(self):
+        payload = self.ndx_payload()
+        payload["source"]["forwardOwnMethod"] = (
+            "Consensus net income for the current and the next fiscal year, "
+            "blended to twelve months and weighted by published ETF holdings; one point per day.")
+        point = payload["forwardOwn"][0]
+        point["basis"] = "blended-forward-12m"
+        today = date(2026, 9, 28)
+        self.assertEqual(valuation.parse_ndx(payload, today)[0]["SourceId"], valuation.NDX_ETF)
+        with self.assertRaises(ValueError):
+            valuation.parse_etf(payload, today, valuation.SPX_ETF)
+        payload["label"] = "S&P 500"
+        self.assertEqual(valuation.parse_etf(payload, today, valuation.SPX_ETF)[0]["Index"], "S&P 500")
+        payload["label"] = "Nasdaq 100"
+        for change in ({"source": {}}, {"source": {"forwardOwnMethod": "ETF trailing net income"}},
+                       {"forwardOwn": [point, point]}, {"forwardOwn": []},
+                       {"forwardOwn": [dict(point, basis="dl-blended-fy1fy2")]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                valuation.parse_ndx({**payload, **change}, today)
+
+    def test_reporting_gap_selects_independent_sp_estimate_then_returns_to_factset(self):
+        ndx = valuation.parse_ndx(self.ndx_payload(), date(2026, 9, 28))[0]
+        sp = dict(ndx, SourceId=valuation.FACTSET, Index="S&P 500", Date="2026-09-11")
+        backup = dict(sp, SourceId=valuation.SPX_ETF, Date="2026-09-24")
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp)
+            history, latest = data / "history.csv", data / "latest.csv"
+            with patch.multiple(valuation, DATA_DIR=data, HISTORY_FILE=history, LATEST_FILE=latest), \
+                 patch.object(valuation, "datetime", wraps=datetime) as clock, \
+                 patch.object(valuation, "fetch_factset", side_effect=[[sp], [dict(sp, Date="2026-09-25")]]), \
+                 patch.object(valuation, "fetch_spx_estimates", return_value=[backup]) as fallback, \
+                 patch.object(valuation, "fetch_ndx", return_value=[ndx]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                clock.now.return_value = datetime(2026, 9, 28, tzinfo=valuation.ET)
+                valuation.main()
+                self.assertEqual(next(csv.DictReader(io.StringIO(latest.read_text())))["SourceId"], valuation.SPX_ETF)
+                valuation.main()
+                self.assertEqual(next(csv.DictReader(io.StringIO(latest.read_text())))["SourceId"], valuation.FACTSET)
+                self.assertEqual(len(list(csv.DictReader(io.StringIO(history.read_text())))), 4)
+                fallback.assert_called_once()
+
     def test_sources_never_overwrite_each_other_and_old_responses_do_not_regress_latest(self):
         cached = [{"SourceId": "a", "Date": "2026-09-25", "ForwardPE": 19.2},
                   {"SourceId": "b", "Date": "2026-09-25", "ForwardPE": 21.35}]
@@ -71,6 +112,7 @@ class ValuationTests(unittest.TestCase):
             model.write_text("immutable model history")
             with patch.multiple(valuation, DATA_DIR=data, HISTORY_FILE=history, LATEST_FILE=latest), \
                  patch.object(valuation, "fetch_factset", side_effect=RuntimeError("network error")), \
+                 patch.object(valuation, "fetch_spx_estimates", side_effect=RuntimeError("network error")), \
                  patch.object(valuation, "fetch_ndx", return_value=ndx), \
                  contextlib.redirect_stdout(io.StringIO()) as log:
                 valuation.main()
