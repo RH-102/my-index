@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T23:46:50.435148+00:00",
+  "generated_at": "2026-12-29T00:21:39.199607+00:00",
   "expected_market_date": "2026-12-28",
   "next_update_due_at": "2026-12-30T00:00:00+00:00",
   "modules": {
@@ -15,37 +15,58 @@
       "data_date": "2026-12-28",
       "freshness": "current"
     },
+    "valuation": {
+      "state": "success",
+      "message": "更新完成",
+      "indicators": [
+        {
+          "indicator": "S&P 500",
+          "data_date": "2026-12-18",
+          "age_days": 10,
+          "max_age_days": 14,
+          "stale": false
+        },
+        {
+          "indicator": "Nasdaq-100",
+          "data_date": "2026-12-25",
+          "age_days": 3,
+          "max_age_days": 14,
+          "stale": false
+        }
+      ],
+      "freshness": "current"
+    },
     "risk": {
       "state": "success",
       "message": "更新完成",
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",
-          "data_date": "2026-08-05",
-          "age_days": 145,
+          "data_date": "2026-12-25",
+          "age_days": 3,
           "max_age_days": 14,
-          "stale": true
+          "stale": false
         },
         {
           "indicator": "Nasdaq Cushion",
-          "data_date": "2026-08-05",
-          "age_days": 145,
+          "data_date": "2026-12-24",
+          "age_days": 4,
           "max_age_days": 14,
-          "stale": true
+          "stale": false
         },
         {
           "indicator": "S&P 500 Forward P/E",
-          "data_date": "2026-08-05",
-          "age_days": 145,
+          "data_date": "2026-12-18",
+          "age_days": 10,
           "max_age_days": 14,
-          "stale": true
+          "stale": false
         },
         {
           "indicator": "S&P 500 Cushion",
-          "data_date": "2026-08-05",
-          "age_days": 145,
+          "data_date": "2026-12-18",
+          "age_days": 10,
           "max_age_days": 14,
-          "stale": true
+          "stale": false
         },
         {
           "indicator": "DFII10 (10Y Real Yield)",
@@ -76,31 +97,12 @@
           "stale": false
         }
       ],
-      "allocation_suspended": true,
-      "freshness": "stale"
-    },
-    "valuation": {
-      "state": "cached",
-      "message": "来源刷新未完成，部分数据使用缓存",
-      "details": [
-        "hom-ndx-etf-fy1fy2: Nasdaq estimate methodology changed or is missing; using local cache through 2026-12-24"
+      "reference_ratings": [
+        "科技/AI估值风险",
+        "整体美股估值风险",
+        "S&P 500建议持仓"
       ],
-      "indicators": [
-        {
-          "indicator": "S&P 500",
-          "data_date": "2026-12-18",
-          "age_days": 10,
-          "max_age_days": 14,
-          "stale": false
-        },
-        {
-          "indicator": "Nasdaq-100",
-          "data_date": "2026-12-24",
-          "age_days": 4,
-          "max_age_days": 14,
-          "stale": false
-        }
-      ],
+      "allocation_suspended": false,
       "freshness": "current"
     },
     "top125": {

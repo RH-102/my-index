@@ -1010,7 +1010,7 @@ Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,8,Broadcom Inc.,AV
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,9,"Meta Platforms, Inc.",META,NASDAQ,1860000000000.0,$1.86T,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,10,Taiwan Semiconductor Manufacturing Company Limited,TSM,NYSE,1660000000000.0,$1.66T,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,11,"Tesla, Inc.",TSLA,NASDAQ,1530000000000.0,$1.53T,StockAnalysis
-Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,12,Berkshire Hathaway Inc.,BRK.A,NYSE,1250000000000.0,$1.25T,StockAnalysis
+Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,12,Berkshire Hathaway Inc.,BRK.B,NYSE,1250000000000.0,$1.25T,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,13,Eli Lilly and Company,LLY,NYSE,1200000000000.0,$1.20T,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,14,Walmart Inc.,WMT,NASDAQ,984500000000.0,$984.50B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,15,"Micron Technology, Inc.",MU,NASDAQ,843760000000.0,$843.76B,StockAnalysis
@@ -1073,8 +1073,8 @@ Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,71,McDonald's Corp
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,72,Arm Holdings plc,ARM,NASDAQ,200220000000.0,$200.22B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,73,Amphenol Corporation,APH,NYSE,195070000000.0,$195.07B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,74,"PepsiCo, Inc.",PEP,NASDAQ,194830000000.0,$194.83B,StockAnalysis
-Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,75,Welltower Inc.,WELL,NYSE,194630000000.0,$194.63B,StockAnalysis
-Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,76,BHP Group Limited,BHP,NYSE,194630000000.0,$194.63B,StockAnalysis
+Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,75,BHP Group Limited,BHP,NYSE,194630000000.0,$194.63B,StockAnalysis
+Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,76,Welltower Inc.,WELL,NYSE,194630000000.0,$194.63B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,77,Abbott Laboratories,ABT,NYSE,186220000000.0,$186.22B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,78,TotalEnergies SE,TTE,NYSE,186140000000.0,$186.14B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,79,Citigroup Inc.,C,NYSE,185470000000.0,$185.47B,StockAnalysis
@@ -1092,8 +1092,8 @@ Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,90,Danaher Corpora
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,91,AppLovin Corporation,APP,NASDAQ,165350000000.0,$165.35B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,92,AT&T Inc.,T,NYSE,164910000000.0,$164.91B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,93,The Charles Schwab Corporation,SCHW,NYSE,164320000000.0,$164.32B,StockAnalysis
-Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,94,ConocoPhillips,COP,NYSE,162720000000.0,$162.72B,StockAnalysis
-Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,95,"Banco Santander, S.A.",SAN,NYSE,162720000000.0,$162.72B,StockAnalysis
+Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,94,"Banco Santander, S.A.",SAN,NYSE,163720000000.0,$163.72B,StockAnalysis
+Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,95,ConocoPhillips,COP,NYSE,162720000000.0,$162.72B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,96,"The TJX Companies, Inc.",TJX,NYSE,153990000000.0,$153.99B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,97,Pfizer Inc.,PFE,NYSE,152300000000.0,$152.30B,StockAnalysis
 Latest,2026-12-28,Daily,All,3-official-shares-on-snapshot-day,98,Sony Group Corporation,SONY,NYSE,151760000000.0,$151.76B,StockAnalysis
@@ -1186,8 +1186,8 @@ Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,59,McDona
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,60,Arm Holdings plc,ARM,NASDAQ,200220000000.0,$200.22B,StockAnalysis
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,61,Amphenol Corporation,APH,NYSE,195070000000.0,$195.07B,StockAnalysis
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,62,"PepsiCo, Inc.",PEP,NASDAQ,194830000000.0,$194.83B,StockAnalysis
-Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,63,Welltower Inc.,WELL,NYSE,194630000000.0,$194.63B,StockAnalysis
-Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,64,BHP Group Limited,BHP,NYSE,194630000000.0,$194.63B,StockAnalysis
+Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,63,BHP Group Limited,BHP,NYSE,194630000000.0,$194.63B,StockAnalysis
+Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,64,Welltower Inc.,WELL,NYSE,194630000000.0,$194.63B,StockAnalysis
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,65,Abbott Laboratories,ABT,NYSE,186220000000.0,$186.22B,StockAnalysis
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,66,TotalEnergies SE,TTE,NYSE,186140000000.0,$186.14B,StockAnalysis
 Latest,2026-12-28,Daily,ExFinancials,3-official-shares-on-snapshot-day,67,KLA Corporation,KLAC,NASDAQ,184710000000.0,$184.71B,StockAnalysis
