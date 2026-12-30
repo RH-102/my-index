@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T22:44:42.485341+00:00",
+  "generated_at": "2026-12-30T02:10:03.544436+00:00",
   "expected_market_date": "2026-12-29",
   "next_update_due_at": "2026-12-31T00:00:00+00:00",
   "modules": {
@@ -28,8 +28,8 @@
         },
         {
           "indicator": "Nasdaq-100",
-          "data_date": "2026-12-28",
-          "age_days": 1,
+          "data_date": "2026-12-29",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         }
@@ -42,15 +42,15 @@
       "indicators": [
         {
           "indicator": "Nasdaq-100 Forward P/E",
-          "data_date": "2026-12-28",
-          "age_days": 1,
+          "data_date": "2026-12-29",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         },
         {
           "indicator": "Nasdaq Cushion",
-          "data_date": "2026-12-28",
-          "age_days": 1,
+          "data_date": "2026-12-29",
+          "age_days": 0,
           "max_age_days": 14,
           "stale": false
         },
