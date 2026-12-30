@@ -2,13 +2,13 @@
 Fetching exact index forward P/E histories from History of Market...
 Nasdaq-100 forward P/E: 1239 observations, 2001-04-27 to 2026-08-05
 Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2026-08-05
-WARNING: Nasdaq-100 exact historical source is out of date (2026-08-05, 146 days). Retaining the original methodology; do not splice independent estimates into this series.
+WARNING: Nasdaq-100 exact historical source is out of date (2026-08-05, 147 days). Retaining the original methodology; do not splice independent estimates into this series.
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
-WARNING: S&P 500 exact historical source is out of date (2026-08-05, 146 days). Retaining the original methodology; do not splice independent estimates into this series.
+WARNING: S&P 500 exact historical source is out of date (2026-08-05, 147 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
-Saved local cache risk_source_dfii10.csv: 6001 observations through 2026-12-29
-Local DFII10 history: 6001 observations, 2003-01-02 to 2026-12-29
+Saved local cache risk_source_dfii10.csv: 6002 observations through 2026-12-30
+Local DFII10 history: 6002 observations, 2003-01-02 to 2026-12-30
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit gap attempt 1 failed: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full
@@ -18,18 +18,18 @@ BIS bulk Q.US.P.A.C: 275 observations through 2026-06-30
 Saved local cache risk_source_credit_gap.csv: 275 observations through 2026-06-30
 SUCCESS
 Risk dashboard rows: 9
-Risk history rows: 6041
+Risk history rows: 6042
 Tech risk: 🟡注意
 Overall valuation risk: 🔴极高风险
 
 --- add_hy_oas.py (exit 0) ---
 HY OAS loaded from JSON mirror: 784 observations
-Saved risk_source_hy_oas.csv: 979 observations through 2026-12-24
+Saved risk_source_hy_oas.csv: 980 observations through 2026-12-28
 SUCCESS
-HY OAS current: 3.53%
-HY OAS 3M ago: 2.80%
-HY OAS 3M change: +73bp
-HY OAS percentile: 93.8%
+HY OAS current: 3.52%
+HY OAS 3M ago: 3.02%
+HY OAS 3M change: +50bp
+HY OAS percentile: 87.6%
 HY OAS rating: 🟡注意
 
 --- add_ci_sloos.py (exit 0) ---
@@ -42,18 +42,18 @@ C&I SLOOS rating: 🟢安全
 
 --- run_allocation_card.py (exit 0) ---
 SUCCESS
-S&P 500 date: 2026-12-29
-S&P 500 close: 7393.40; ATH: 7818.93; drawdown: 5.44%
-Daily estimated Forward P/E: 17.36x
-Cushion: 2.87%; V=0.548; D_eff=0.000; O=0.356
-Crisis R=0.036; R_eff=0.036; E=0.000; Gate=0
-Suggested S&P 500 allocation: 60.5%
+S&P 500 date: 2026-12-30
+S&P 500 close: 7331.44; ATH: 7818.93; drawdown: 6.23%
+Daily estimated Forward P/E: 17.22x
+Cushion: 2.91%; V=0.563; D_eff=0.000; O=0.366
+Crisis R=0.013; R_eff=0.013; E=0.000; Gate=0
+Suggested S&P 500 allocation: 61.7%
 Published V3.2-Alpha S&P 500 suggested allocation as summary card
-V3.2-Alpha allocation: 98.9% (R_eff=0.036, E=0.000, Gate=0)
+V3.2-Alpha allocation: 99.6% (R_eff=0.013, E=0.000, Gate=0)
 
 --- reference_risk.py (exit 0) ---
 Nasdaq-100: 参考估算 · History of Market ETF · PE 2026-12-29 · DFII10 2026-12-29 · 🟡注意
 S&P 500: 参考估算 · FactSet 周报 · PE 2026-12-18 · DFII10 2026-12-18 · 🟠高风险
 
 --- snapshot_risk_dashboard.py (exit 0) ---
-Saved 11 dashboard rows for 2026-12-29; history now has 1023 rows.
+Saved 11 dashboard rows for 2026-12-30; history now has 1034 rows.
