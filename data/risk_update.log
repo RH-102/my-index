@@ -52,7 +52,7 @@ Published V3.2-Alpha S&P 500 suggested allocation as summary card
 V3.2-Alpha allocation: 99.6% (R_eff=0.013, E=0.000, Gate=0)
 
 --- reference_risk.py (exit 0) ---
-Nasdaq-100: 参考估算 · History of Market ETF · PE 2026-12-29 · DFII10 2026-12-29 · 🟡注意
+Nasdaq-100: 参考估算 · History of Market ETF · PE 2026-12-30 · DFII10 2026-12-30 · 🟡注意
 S&P 500: 参考估算 · FactSet 周报 · PE 2026-12-18 · DFII10 2026-12-18 · 🟠高风险
 
 --- snapshot_risk_dashboard.py (exit 0) ---
