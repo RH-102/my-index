@@ -7,8 +7,11 @@ S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
 WARNING: S&P 500 exact historical source is out of date (2026-08-05, 148 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
-Saved local cache risk_source_dfii10.csv: 6003 observations through 2026-12-31
-Local DFII10 history: 6003 observations, 2003-01-02 to 2026-12-31
+Treasury CSV unavailable (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?field_tdr_date_value=2027&type=daily_treasury_real_yield_curve&_format=csv&page=); trying official HTML table.
+Treasury real yield refresh failed (No valid current-year Treasury real yield table); trying FRED DFII10 and Federal Reserve H.15.
+FRED DFII10 unavailable (HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=12)); using Federal Reserve fallback.
+Federal Reserve fallback DFII10 / 10Y inflation-indexed Treasury: 6002 observations through 2026-12-30
+DFII10 official source confirmed existing observation through 2026-12-30; no new release.
 Saved local cache risk_source_mortgage.csv: 143 observations through 2026-09-30
 Fetching BIS US credit-to-GDP gap...
 BIS credit gap attempt 1 failed: 503 Server Error: Service Unavailable for url: https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.US.P.A.C/all?detail=full
