@@ -2,10 +2,10 @@
 Fetching exact index forward P/E histories from History of Market...
 Nasdaq-100 forward P/E: 1239 observations, 2001-04-27 to 2026-08-05
 Saved local cache risk_source_nasdaq_forward_pe.csv: 1239 observations through 2026-08-05
-WARNING: Nasdaq-100 exact historical source is out of date (2026-08-05, 148 days). Retaining the original methodology; do not splice independent estimates into this series.
+WARNING: Nasdaq-100 exact historical source is out of date (2026-08-05, 149 days). Retaining the original methodology; do not splice independent estimates into this series.
 S&P 500 forward P/E: 1495 observations, 1990-06-29 to 2026-08-05
 Saved local cache risk_source_sp500_forward_pe.csv: 1495 observations through 2026-08-05
-WARNING: S&P 500 exact historical source is out of date (2026-08-05, 148 days). Retaining the original methodology; do not splice independent estimates into this series.
+WARNING: S&P 500 exact historical source is out of date (2026-08-05, 149 days). Retaining the original methodology; do not splice independent estimates into this series.
 Fetching FRED DFII10 and DRSFRMACBS...
 Treasury CSV unavailable (404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?field_tdr_date_value=2027&type=daily_treasury_real_yield_curve&_format=csv&page=); trying official HTML table.
 Treasury real yield refresh failed (No valid current-year Treasury real yield table); trying FRED DFII10 and Federal Reserve H.15.
@@ -27,12 +27,12 @@ Overall valuation risk: 🔴极高风险
 
 --- add_hy_oas.py (exit 0) ---
 HY OAS loaded from JSON mirror: 785 observations
-Saved risk_source_hy_oas.csv: 981 observations through 2026-12-29
+Saved risk_source_hy_oas.csv: 982 observations through 2026-12-30
 SUCCESS
-HY OAS current: 3.51%
-HY OAS 3M ago: 3.08%
-HY OAS 3M change: +43bp
-HY OAS percentile: 84.3%
+HY OAS current: 3.56%
+HY OAS 3M ago: 3.12%
+HY OAS 3M change: +44bp
+HY OAS percentile: 84.9%
 HY OAS rating: 🟢安全
 
 --- add_ci_sloos.py (exit 0) ---
@@ -59,4 +59,4 @@ Nasdaq-100: 参考估算 · History of Market ETF · PE 2026-12-30 · DFII10 202
 S&P 500: 参考估算 · FactSet 周报 · PE 2026-12-18 · DFII10 2026-12-18 · 🟠高风险
 
 --- snapshot_risk_dashboard.py (exit 0) ---
-Saved 11 dashboard rows for 2026-12-31; history now has 1045 rows.
+Saved 11 dashboard rows for 2027-01-01; history now has 1056 rows.
